@@ -1,83 +1,53 @@
-// pages/sitemap.xml.js
+// Sitemap de diagnósticos: solo los terminados que se muestran a Google (ver debeIndexar)
+import { supabaseAdmin } from "@/src/lib/diagnosticosServer";
+import { debeIndexar } from "@/src/Components/Diagnostico/diagnosticoData";
+
+const SITE_URL = "https://www.quarks.com.co";
+const LOTE = 1000;
+
+const escapar = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+async function diagnosticosIndexables() {
+  const todos = [];
+  for (let desde = 0; desde < 50000; desde += LOTE) {
+    const { data, error } = await supabaseAdmin()
+      .from("diagnostics")
+      .select("slug, status, diagnostico, causas, precios, fecha")
+      .eq("status", "done")
+      .order("fecha", { ascending: false })
+      .range(desde, desde + LOTE - 1);
+    if (error) throw error;
+    todos.push(...(data || []));
+    if (!data || data.length < LOTE) break;
+  }
+  return todos.filter((d) => d.slug && debeIndexar({ ...d, causas: d.causas || [], precios: d.precios || [] }));
+}
 
 export async function getServerSideProps({ res }) {
-  const BASE_URL = process.env.NEXT_PUBLIC_VERCEL_URL; // usado solo para llamar a la API
-  const SITE_URL = "https://www.quarks.com.co/"; // dominio público para las URLs del sitemap
-
+  const hoy = new Date().toISOString();
+  let urls = [
+    `  <url><loc>${SITE_URL}/diagnostico</loc><lastmod>${hoy}</lastmod><changefreq>weekly</changefreq><priority>0.9</priority></url>`,
+    `  <url><loc>${SITE_URL}/diagnosticos</loc><lastmod>${hoy}</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>`,
+  ];
   try {
-    // Obtener TODOS los diagnósticos (sin paginación)
-    const response = await fetch(`${BASE_URL}/api/diagnosticos/publicos?all=true`);
-    
-    if (!response.ok) {
-      throw new Error('Error al obtener diagnósticos');
-    }
-
-    const json = await response.json();
-    const diagnosticos = json.data || [];
-
-    // Generar URLs de diagnósticos
-    const diagnosticosUrls = diagnosticos
-      .map((diagnostico) => {
-        const lastmod = diagnostico.created_at || new Date().toISOString();
-        return `
-    <url>
-      <loc>${SITE_URL}diagnostico/${diagnostico.slug}</loc>
-      <lastmod>${new Date(lastmod).toISOString()}</lastmod>
-      <changefreq>weekly</changefreq>
-      <priority>0.8</priority>
-    </url>`;
-      })
-      .join('');
-
-    // Generar el sitemap completo
-    const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url>
-    <loc>${SITE_URL}</loc>
-    <lastmod>${new Date().toISOString()}</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>1.0</priority>
-  </url>
-  <url>
-    <loc>${SITE_URL}diagnosticos</loc>
-    <lastmod>${new Date().toISOString()}</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.9</priority>
-  </url>
-  <url>
-    <loc>${SITE_URL}diagnostico/nuevo</loc>
-    <lastmod>${new Date().toISOString()}</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  ${diagnosticosUrls}
-</urlset>`;
-
-    res.setHeader('Content-Type', 'text/xml');
-    res.setHeader('Cache-Control', 'public, s-maxage=3600, stale-while-revalidate');
-    res.write(sitemap);
-    res.end();
-
-    return { props: {} };
+    const diagnosticos = await diagnosticosIndexables();
+    urls = urls.concat(
+      diagnosticos.map(
+        (d) =>
+          `  <url><loc>${SITE_URL}/diagnostico/${escapar(d.slug)}</loc>${
+            d.fecha ? `<lastmod>${new Date(d.fecha).toISOString()}</lastmod>` : ""
+          }<changefreq>monthly</changefreq><priority>0.6</priority></url>`
+      )
+    );
   } catch (error) {
-    console.error('Error generating sitemap:', error);
-    
-    const fallbackSitemap = `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url>
-    <loc>${SITE_URL}</loc>
-    <lastmod>${new Date().toISOString()}</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>1.0</priority>
-  </url>
-</urlset>`;
-
-    res.setHeader('Content-Type', 'text/xml');
-    res.write(fallbackSitemap);
-    res.end();
-
-    return { props: {} };
+    console.error("Error generando el sitemap de diagnósticos:", error);
   }
+
+  res.setHeader("Content-Type", "text/xml; charset=utf-8");
+  res.setHeader("Cache-Control", "public, s-maxage=3600, stale-while-revalidate");
+  res.write(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join("\n")}\n</urlset>`);
+  res.end();
+  return { props: {} };
 }
 
 export default function Sitemap() {

@@ -1,12 +1,9 @@
 import Head from "next/head";
-import { gql } from "@apollo/client";
-import { client } from "@/client";
-import { GET_NEGOCIOSVDOS_BY_SERVICIO } from "@/graphql/queries";
 import getSeoCategorias from "@/src/data/SeoCategorias";
-import talleresJson from "@/src/data/talleres.json";
 import FooterV2 from "@/src/Components/Footer/FooterV2";
 import PaginaServicio from "@/src/Components/Servicios/PaginaServicio";
-import { servicioPorSlug, slugOficial, urlServicio, ofreceServicio } from "@/src/Components/Servicios/serviciosData";
+import { servicioPorSlug, slugOficial, urlServicio } from "@/src/Components/Servicios/serviciosData";
+import { talleresDeServicio } from "@/src/lib/talleresServicio";
 import { SITE_URL, normalizar } from "@/src/Components/HomeV2/utilsTaller";
 
 export default function ServicioPage({ servicio, talleres, ciudad, ciudadSlug, faqs, intro, title, description, indexar }) {
@@ -77,49 +74,6 @@ export default function ServicioPage({ servicio, talleres, ciudad, ciudadSlug, f
   );
 }
 
-// Misma consulta de siempre, pidiendo además datos útiles para las tarjetas.
-// Si la API no acepta algún campo extra, se usa la consulta original.
-const GET_TALLERES_SERVICIO_COMPLETO = gql`
-  query getNegociosVDosByServicio($tipo: String) {
-    getNegociosVDosByServicio(tipo: $tipo) {
-      nombre
-      direccion
-      fotoperfil
-      categorias
-      ciudad
-      pais
-      horario
-      id
-      tipo
-      userName
-      lat
-      lng
-      numerocalificacionesmaps
-      promediocalificacionesmaps
-      localidad
-      telefono
-      whatsapp
-      indicativo
-    }
-  }
-`;
-
-let consultaCompletaFalla = false;
-async function buscar(tipo) {
-  if (!consultaCompletaFalla) {
-    try {
-      const { data } = await client.query({ query: GET_TALLERES_SERVICIO_COMPLETO, variables: { tipo }, fetchPolicy: "network-only" });
-      return data?.getNegociosVDosByServicio || [];
-    } catch (e) {
-      consultaCompletaFalla = true;
-      console.warn("Consulta completa de talleres no disponible; se usa la básica.", e?.message);
-    }
-  }
-  const { data } = await client.query({ query: GET_NEGOCIOSVDOS_BY_SERVICIO, variables: { tipo }, fetchPolicy: "network-only" });
-  return data?.getNegociosVDosByServicio || [];
-}
-
-const LOCALIDAD_POR_USUARIO = Object.fromEntries(talleresJson.talleres.map((t) => [t.userName, t.localidad]));
 const nombreCiudad = (c = "") => (normalizar(c) === "bogota" ? "Bogotá" : c.charAt(0).toUpperCase() + c.slice(1).replace(/-/g, " "));
 
 function servicioGenerico(slug) {
@@ -162,36 +116,8 @@ export async function getStaticProps({ params }) {
   const servicio = conocido || servicioGenerico(oficial);
   const ciudad = nombreCiudad(ciudadSlug);
 
-  // Varias búsquedas por servicio (con y sin tilde) y se unen sin repetir
-  let encontrados = [];
-  try {
-    const listas = await Promise.all(servicio.busquedas.map((b) => buscar(b)));
-    const porId = new Map();
-    listas.flat().forEach((t) => t?.userName && !porId.has(t.id || t.userName) && porId.set(t.id || t.userName, t));
-    encontrados = [...porId.values()];
-  } catch (error) {
-    console.error("Error cargando talleres del servicio:", error);
-  }
-
-  const talleres = encontrados
-    .filter((t) => ofreceServicio(t, servicio))
-    .map((t) => ({
-      id: t.id || t.userName,
-      nombre: t.nombre || "",
-      userName: t.userName,
-      direccion: t.direccion || null,
-      fotoperfil: t.fotoperfil || null,
-      categorias: t.categorias || [],
-      horario: t.horario || null,
-      tipo: t.tipo || null,
-      lat: t.lat ? Number(t.lat) : null,
-      lng: t.lng ? Number(t.lng) : null,
-      localidad: t.localidad || LOCALIDAD_POR_USUARIO[t.userName] || null,
-      telefono: t.telefono || null,
-      whatsapp: t.whatsapp || null,
-      indicativo: t.indicativo || null,
-      promediocalificacionesmaps: Number(t.promediocalificacionesmaps) || null,
-    }));
+  // Talleres de la API que ofrecen el servicio (ver src/lib/talleresServicio.js)
+  const talleres = await talleresDeServicio(servicio);
 
   // Un servicio que no existe y no tiene talleres: 404 en vez de una página vacía
   if (!conocido && talleres.length === 0) return { notFound: true, revalidate: 3600 };

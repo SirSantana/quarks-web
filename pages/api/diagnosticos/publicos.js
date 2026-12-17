@@ -1,88 +1,25 @@
-import { createClient } from '@supabase/supabase-js';
-
-const supabase = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL,
-  process.env.SUPABASE_SERVICE_ROLE_KEY
-);
+// Lista pública de diagnósticos terminados (para /diagnosticos y "Cargar más")
+import { diagnosticosRecientes } from "@/src/lib/diagnosticosServer";
 
 export default async function handler(req, res) {
-
-  if (req.method !== 'GET') {
-    return res.status(405).json({ error: 'Método no permitido' });
+  if (req.method !== "GET") {
+    res.setHeader("Allow", "GET");
+    return res.status(405).json({ error: "Método no permitido" });
   }
-
   try {
-
-    const { page, all } = req.query;
-
-    const limit = 10;
-
-    let query = supabase
-      .from('diagnostics')
-      .select(
-        `
-        mensaje_usuario,
-        car_make,
-        car_model,
-        car_year,
-        diagnostico,
-        slug,
-        city,
-        fecha,
-        servicios,
-        precios
-        `,
-        { count: 'exact' }
-      )
-      .order('fecha', { ascending: false });
-
-    // ======================
-    // 👉 MODO TODOS
-    // ======================
-    if (all === 'true') {
-
-      const { data, error, count } = await query;
-
-      if (error) {
-        console.error(error);
-        return res.status(500).json({ error: 'Error al obtener diagnósticos' });
-      }
-
-      return res.status(200).json({
-        mode: 'all',
-        total: count,
-        data
-      });
-    }
-
-    // ======================
-    // 👉 MODO PAGINADO
-    // ======================
-    const currentPage = parseInt(page || '1', 10);
-
-    const from = (currentPage - 1) * limit;
-    const to = from + limit - 1;
-
-    const { data, error, count } = await query.range(from, to);
-
-    if (error) {
-      console.error(error);
-      return res.status(500).json({ error: 'Error al obtener diagnósticos' });
-    }
-
+    const porPagina = Math.min(Math.max(parseInt(req.query.porPagina || "24", 10) || 24, 1), 48);
+    const pagina = Math.max(parseInt(req.query.page || "1", 10) || 1, 1);
+    const { items, total } = await diagnosticosRecientes({ limite: porPagina, desde: (pagina - 1) * porPagina });
+    res.setHeader("Cache-Control", "public, s-maxage=600, stale-while-revalidate");
     return res.status(200).json({
-      mode: 'paged',
-      page: currentPage,
-      perPage: limit,
-      total: count,
-      totalPages: Math.ceil(count / limit),
-      data
+      page: pagina,
+      perPage: porPagina,
+      total,
+      totalPages: Math.max(Math.ceil(total / porPagina), 1),
+      data: items,
     });
-
-  } catch (err) {
-
-    console.error(err);
-    return res.status(500).json({ error: 'Error interno del servidor' });
-
+  } catch (error) {
+    console.error("Error al obtener diagnósticos:", error);
+    return res.status(500).json({ error: "Error al obtener diagnósticos" });
   }
 }

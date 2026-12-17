@@ -29,6 +29,12 @@ const nextConfig = {
   // guardara en caché los archivos JS/CSS de /_next/static. Next.js ya pone por sí mismo
   // la caché correcta en cada tipo de archivo y página.
   // Las imágenes de /public sí se pueden guardar 7 días.
+  // /v2 era la versión de prueba del asistente: ahora todo vive en /diagnostico
+  async redirects() {
+    return [
+      { source: '/v2', destination: '/diagnostico', permanent: true },
+    ];
+  },
   async headers() {
     return [
       {

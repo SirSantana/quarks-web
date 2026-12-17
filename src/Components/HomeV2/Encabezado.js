@@ -5,6 +5,7 @@ import { Menu, X } from "lucide-react";
 
 const NAV = [
   { href: "#talleres", label: "Talleres" },
+  { href: "/diagnostico", label: "Diagnóstico" },
   { href: "#servicios", label: "Servicios" },
   { href: "#herramientas", label: "Herramientas" },
   { href: "#guias", label: "Guías" },
@@ -16,7 +17,7 @@ const foco = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visib
 export default function Encabezado({ enInicio = true }) {
   const [menu, setMenu] = useState(false);
   // Fuera del home, los enlaces del menú llevan a las secciones del home
-  const enlaces = NAV.map((n) => ({ ...n, href: enInicio ? n.href : `/${n.href}` }));
+  const enlaces = NAV.map((n) => ({ ...n, href: enInicio || !n.href.startsWith("#") ? n.href : `/${n.href}` }));
   return (
     <header className="sticky top-0 z-40 bg-white/90 backdrop-blur border-b border-[#E4EAF4]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-6">

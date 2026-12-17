@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/router";
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { Search, LocateFixed, Map as IconoMapa, List, Loader2, SlidersHorizontal } from "lucide-react";
+import { Search, LocateFixed, Map as IconoMapa, List, Loader2, SlidersHorizontal, Sparkles, ChevronRight } from "lucide-react";
 import Encabezado from "./Encabezado";
 import TallerCard from "./TallerCard";
 import {
@@ -305,6 +305,21 @@ export default function HomeV2() {
                 })}
               </div>
             </div>
+
+            {/* Para quien no sabe qué servicio necesita */}
+            <Link
+              href="/diagnostico"
+              className={`group mt-6 flex items-center gap-3 max-w-3xl rounded-2xl border border-[#DCE5F5] bg-white/80 p-3 pr-4 hover:border-[#407BFF] ${foco}`}
+            >
+              <span className="w-10 h-10 rounded-xl bg-[#2F6BFF] text-white grid place-items-center shrink-0">
+                <Sparkles size={18} aria-hidden="true" />
+              </span>
+              <span className="flex-1 min-w-0 text-sm sm:text-[15px] text-[#3B475C]">
+                <strong className="font-semibold text-[#0F1B33]">¿No sabes qué tiene tu carro?</strong> Describe la falla y te decimos las causas, cuánto
+                cuesta y qué taller lo arregla.
+              </span>
+              <ChevronRight size={20} className="shrink-0 text-[#2F6BFF] transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+            </Link>
           </div>
 
           {/* Ilustración y datos (solo escritorio) */}

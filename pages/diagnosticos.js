@@ -1,429 +1,176 @@
-import { useEffect, useState } from "react";
-import {
-  Search,
-  MapPin,
-  Clock,
-  ChevronRight,
-  Wrench,
-  X,
-  SlidersHorizontal,
-} from "lucide-react";
+import { useMemo, useState } from "react";
 import Head from "next/head";
-import Header from "@/src/Components/LandingPage/HeaderDiagnostico";
+import Link from "next/link";
+import { Search, Loader2, Sparkles, X } from "lucide-react";
+import Encabezado from "@/src/Components/HomeV2/Encabezado";
 import FooterV2 from "@/src/Components/Footer/FooterV2";
+import { TarjetaDiagnostico } from "@/src/Components/Diagnostico/InicioDiagnostico";
+import { normalizar, SITE_URL } from "@/src/Components/HomeV2/utilsTaller";
 
-export async function getStaticProps() {
-  const BASE_URL =
-    process.env.NEXT_PUBLIC_VERCEL_URL || "http://localhost:3000";
-  try {
-    const res = await fetch(`${BASE_URL}/api/diagnosticos/publicos?page=1`);
-    if (!res.ok) throw new Error("Error al cargar diagnósticos");
-    const json = await res.json();
-    return {
-      props: {
-        initialDiagnostics: json.data || [],
-        initialTotalPages: json.totalPages || 1,
-      },
-      revalidate: 3600,
-    };
-  } catch {
-    return {
-      props: { initialDiagnostics: [], initialTotalPages: 1 },
-      revalidate: 60,
-    };
-  }
-}
+const POR_PAGINA = 24;
+const TITLE = "Fallas comunes de carros: causas y costos de reparación | Quarks";
+const DESCRIPTION =
+  "Diagnósticos de fallas reales de carros en Colombia: ruidos, vibraciones, luces del tablero y más, con causas probables, costos de reparación y talleres en Bogotá.";
+const foco = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2F6BFF]";
 
-export default function DiagnosticosPage({
-  initialDiagnostics,
-  initialTotalPages,
-}) {
-  const [searchTerm, setSearchTerm] = useState("");
-  const [selectedMake, setSelectedMake] = useState("");
-  const [selectedYear, setSelectedYear] = useState("");
-  const [showFilters, setShowFilters] = useState(false);
-  const [diagnostics, setDiagnostics] = useState(initialDiagnostics);
-  const [page, setPage] = useState(1);
-  const [totalPages, setTotalPages] = useState(initialTotalPages);
-  const [loading, setLoading] = useState(false);
+export default function DiagnosticosPage({ iniciales, total }) {
+  const [items, setItems] = useState(iniciales);
+  const [pagina, setPagina] = useState(1);
+  const [cargando, setCargando] = useState(false);
+  const [error, setError] = useState("");
+  const [busqueda, setBusqueda] = useState("");
 
-  const marcas = [...new Set(diagnostics.map((d) => d.car_make))]
-    .filter(Boolean)
-    .sort();
-  const years = [...new Set(diagnostics.map((d) => d.car_year))]
-    .filter(Boolean)
-    .sort((a, b) => b - a);
+  const visibles = useMemo(() => {
+    const q = normalizar(busqueda);
+    if (!q) return items;
+    return items.filter((d) => normalizar(`${d.mensaje_usuario} ${d.vehiculo} ${(d.servicios || []).join(" ")}`).includes(q));
+  }, [items, busqueda]);
 
-  const hasActiveFilters = searchTerm || selectedMake || selectedYear;
+  const hayMas = items.length < total;
 
-  const filtered = diagnostics.filter((d) => {
-    const q = searchTerm.toLowerCase();
-    const matchSearch =
-      !q ||
-      d.mensaje_usuario?.toLowerCase().includes(q) ||
-      d.car_make?.toLowerCase().includes(q) ||
-      d.car_model?.toLowerCase().includes(q);
-    return (
-      matchSearch &&
-      (!selectedMake || d.car_make === selectedMake) &&
-      (!selectedYear || d.car_year === selectedYear)
-    );
-  });
-
-  useEffect(() => {
-    if (page === 1) {
-      setDiagnostics(initialDiagnostics);
-      setTotalPages(initialTotalPages);
-      return;
+  async function cargarMas() {
+    setCargando(true);
+    setError("");
+    try {
+      const res = await fetch(`/api/diagnosticos/publicos?page=${pagina + 1}&porPagina=${POR_PAGINA}`);
+      if (!res.ok) throw new Error();
+      const json = await res.json();
+      const nuevos = (json.data || []).filter((n) => !items.some((i) => i.slug === n.slug));
+      setItems((v) => [...v, ...nuevos]);
+      setPagina((p) => p + 1);
+    } catch {
+      setError("No pudimos cargar más diagnósticos. Intenta de nuevo.");
+    } finally {
+      setCargando(false);
     }
-    const fetchDiagnostics = async () => {
-      setLoading(true);
-      try {
-        const res = await fetch(`/api/diagnosticos/publicos?page=${page}`);
-        const json = await res.json();
-        setDiagnostics(json.data);
-        setTotalPages(json.totalPages);
-      } catch {
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchDiagnostics();
-  }, [page, initialDiagnostics, initialTotalPages]);
+  }
+
+  const url = `${SITE_URL}/diagnosticos`;
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    name: "Fallas comunes de carros",
+    numberOfItems: iniciales.length,
+    itemListElement: iniciales.map((d, i) => ({ "@type": "ListItem", position: i + 1, url: `${SITE_URL}/diagnostico/${d.slug}` })),
+  };
 
   return (
     <>
       <Head>
-        <title>Fallas de autos comunes</title>
-        <meta
-          name="description"
-          content="Conoce las fallas de autos mas comunes y como resolverlos"
-        />
-        <meta name="robots" content="index, follow" />
-        <link rel="canonical" href={`https://www.quarks.com.co/diagnosticos`} />
-
-        {/* Open Graph */}
-        <meta property="og:type" content="article" />
-        <meta property="og:title" content="Fallas de autos comunes" />
-        <meta
-          property="og:description"
-          content="Conoce las fallas de autos mas comunes y como resolverlos"
-        />
-        <meta
-          property="og:url"
-          content={`https://www.quarks.com.co/diagnosticos`}
-        />
-        <meta property="og:image" content="/favicon.png" />
-
-        <meta property="og:image:url" content="/favicon.png" />
-        <meta
-          property="og:site_name"
-          content="Quarks - Diagnóstico Automotriz"
-        />
-        <link rel="icon" href="/favicon.png" />
-        {/* Twitter */}
-        <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:title" content={"Fallas de autos comunes"} />
-        <meta
-          name="twitter:description"
-          content={"Conoce las fallas de autos mas comunes y como resolverlos"}
-        />
-        <meta name="twitter:image" content="/favicon.png" />
-        <meta name="url" content={`https://www.quarks.com.co/diagnosticos`} />
-        <meta
-          property="url"
-          content={`https://www.quarks.com.co/diagnosticos`}
-        />
-        {/* Schema.org - FAQPage */}
-
-        <script
-          async
-          src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1233996863721897"
-          crossorigin="anonymous"
-        ></script>
-
-        {process.env.NODE_ENV === "production" && (
-          <script
-            async
-            defer
-            dangerouslySetInnerHTML={{
-              __html: `
-          (function(c,l,a,r,i,t,y){
-            c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
-            t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
-            y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
-          })(window, document, "clarity", "script", "jh3neqgrnc");
-        `,
-            }}
-          />
-        )}
+        <title>{TITLE}</title>
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="description" content={DESCRIPTION} />
+        <meta name="robots" content={iniciales.length ? "index, follow" : "noindex, follow"} />
+        <link rel="canonical" href={url} />
+        <link rel="icon" href="/favicon.ico" sizes="any" />
+        <meta property="og:type" content="website" />
+        <meta property="og:site_name" content="Quarks" />
+        <meta property="og:locale" content="es_CO" />
+        <meta property="og:url" content={url} />
+        <meta property="og:title" content={TITLE} key="title" />
+        <meta property="og:description" content={DESCRIPTION} />
+        <meta property="og:image" content={`${SITE_URL}/og-image.jpg`} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       </Head>
-
-      <div className="min-h-screen bg-white">
-        <Header />
-
-        {/* ── PAGE HEADER ───────────────────────────────────────────────── */}
-        <div className="border-b border-gray-100">
-          <div className="max-w-[1100px] mx-auto px-6 pt-10 pb-8 max-sm:px-4">
-            <p className="text-[11px] font-semibold uppercase tracking-[1px] text-[#407BFF] mb-3">
-              Base de conocimiento
+      <Encabezado enInicio={false} />
+      <main>
+        <section className="bg-gradient-to-b from-[#EEF4FF] to-white border-b border-[#E4EAF4]">
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-10 pb-10 sm:pt-14">
+            <h1 className="text-[30px] sm:text-[40px] leading-tight font-semibold tracking-tight text-[#0F1B33]">Fallas comunes de carros</h1>
+            <p className="mt-3 max-w-2xl text-[17px] leading-relaxed text-[#3B475C]">
+              {total > 0 ? `${total} problemas reales` : "Problemas reales"} que conductores describieron en Quarks, con sus causas probables, costos de reparación y
+              talleres en Bogotá.
             </p>
-            <div className="flex items-end justify-between gap-6 mb-8 flex-wrap">
-              <div>
-                <h1 className="text-[28px] sm:text-[34px] font-bold text-gray-950 leading-[1.2] tracking-tight">
-                  Diagnósticos realizados
-                </h1>
-                <p className="text-[15px] text-gray-400 mt-1.5">
-                  Explora problemas comunes y encuentra soluciones para tu
-                  vehículo.
-                </p>
-              </div>
-              <button
-                onClick={() => (window.location.href = "/diagnostico")}
-                className="shrink-0 inline-flex items-center gap-2 px-4 py-2.5 bg-[#407BFF] text-white text-[13px] font-medium rounded-lg hover:opacity-90 transition-opacity"
-              >
-                <Wrench className="w-4 h-4" />
-                Nuevo diagnóstico
-              </button>
-            </div>
-
-            {/* Search + filters */}
-            <div className="flex gap-2 items-center">
-              <div className="relative flex-1 max-w-[500px]">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+            <div className="mt-6 flex flex-col sm:flex-row gap-3 sm:items-center">
+              <div className="relative flex-1 max-w-xl">
+                <Search size={18} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#556070]" aria-hidden="true" />
+                <label htmlFor="buscar-diagnostico" className="sr-only">
+                  Buscar diagnósticos
+                </label>
                 <input
-                  type="text"
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                  placeholder="Buscar por problema, marca o modelo…"
-                  className="w-full pl-9 pr-4 py-2.5 text-[14px] border border-gray-200 rounded-lg bg-gray-50 focus:bg-white focus:border-[#407BFF] outline-none transition-colors"
+                  id="buscar-diagnostico"
+                  type="search"
+                  value={busqueda}
+                  onChange={(e) => setBusqueda(e.target.value)}
+                  placeholder="Busca por síntoma, marca o servicio"
+                  className="w-full h-12 rounded-xl border border-[#DCE5F5] bg-white pl-10 pr-10 text-base text-[#0F1B33] placeholder:text-[#8A94A6] focus:outline-none focus:border-[#2F6BFF] focus:ring-4 focus:ring-[#2F6BFF]/15"
                 />
-              </div>
-              <button
-                onClick={() => setShowFilters(!showFilters)}
-                className={`inline-flex items-center gap-1.5 px-3.5 py-2.5 text-[13px] font-medium rounded-lg border transition-colors ${
-                  showFilters || hasActiveFilters
-                    ? "border-[#407BFF] text-[#407BFF] bg-[#eef2ff]"
-                    : "border-gray-200 text-gray-500 bg-gray-50 hover:bg-white"
-                }`}
-              >
-                <SlidersHorizontal className="w-4 h-4" />
-                Filtros
-                {hasActiveFilters && (
-                  <span className="w-1.5 h-1.5 bg-[#407BFF] rounded-full" />
-                )}
-              </button>
-            </div>
-
-            {/* Filter dropdowns */}
-            {showFilters && (
-              <div className="flex flex-wrap gap-3 mt-3 items-center">
-                <select
-                  value={selectedMake}
-                  onChange={(e) => setSelectedMake(e.target.value)}
-                  className="text-[13px] py-2 pl-3 pr-7 border border-gray-200 rounded-lg bg-gray-50 text-gray-600 focus:outline-none focus:border-[#407BFF]"
-                >
-                  <option value="">Todas las marcas</option>
-                  {marcas.map((m) => (
-                    <option key={m} value={m}>
-                      {m}
-                    </option>
-                  ))}
-                </select>
-                <select
-                  value={selectedYear}
-                  onChange={(e) => setSelectedYear(e.target.value)}
-                  className="text-[13px] py-2 pl-3 pr-7 border border-gray-200 rounded-lg bg-gray-50 text-gray-600 focus:outline-none focus:border-[#407BFF]"
-                >
-                  <option value="">Todos los años</option>
-                  {years.map((y) => (
-                    <option key={y} value={y}>
-                      {y}
-                    </option>
-                  ))}
-                </select>
-                {hasActiveFilters && (
+                {busqueda && (
                   <button
-                    onClick={() => {
-                      setSearchTerm("");
-                      setSelectedMake("");
-                      setSelectedYear("");
-                    }}
-                    className="inline-flex items-center gap-1 text-[12px] text-gray-400 hover:text-gray-700 transition-colors"
+                    type="button"
+                    onClick={() => setBusqueda("")}
+                    className={`absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 grid place-items-center rounded-lg text-[#556070] hover:bg-[#F5F8FF] ${foco}`}
                   >
-                    <X className="w-3.5 h-3.5" /> Limpiar
+                    <X size={16} aria-hidden="true" />
+                    <span className="sr-only">Borrar búsqueda</span>
                   </button>
                 )}
               </div>
-            )}
-          </div>
-        </div>
-
-        {/* ── CONTENT ───────────────────────────────────────────────────── */}
-        <div className="max-w-[1100px] mx-auto px-6 max-sm:px-4">
-          {/* Result count */}
-          <div className="py-5 border-b border-gray-100">
-            <p className="text-[13px] text-gray-400">
-              <span className="font-semibold text-gray-800">
-                {filtered.length}
-              </span>{" "}
-              {filtered.length === 1
-                ? "diagnóstico encontrado"
-                : "diagnósticos encontrados"}
-            </p>
-          </div>
-
-          {/* List */}
-          {loading ? (
-            <div className="py-24 text-center">
-              <div className="w-6 h-6 border-2 border-[#407BFF] border-t-transparent rounded-full animate-spin mx-auto" />
+              <Link
+                href="/diagnostico"
+                className={`h-12 px-5 rounded-xl bg-[#2F6BFF] text-white font-semibold inline-flex items-center justify-center gap-2 hover:bg-[#1F56D6] ${foco}`}
+              >
+                <Sparkles size={18} aria-hidden="true" /> Diagnosticar mi carro
+              </Link>
             </div>
-          ) : filtered.length === 0 ? (
-            <div className="py-24 text-center">
-              <p className="text-[15px] font-semibold text-gray-800 mb-1">
-                Sin resultados
-              </p>
-              <p className="text-[13px] text-gray-400 mb-6">
-                Intenta con otros términos o ajusta los filtros.
-              </p>
-              {hasActiveFilters && (
-                <button
-                  onClick={() => {
-                    setSearchTerm("");
-                    setSelectedMake("");
-                    setSelectedYear("");
-                  }}
-                  className="text-[13px] text-[#407BFF] font-medium"
-                >
-                  Limpiar filtros
-                </button>
-              )}
-            </div>
-          ) : (
-            <div>
-              {filtered.map((d, i) => (
-                <a
-                  key={d.id || i}
-                  href={`/diagnostico/${d.slug}`}
-                  className="group flex items-start gap-5 py-6 border-b border-gray-100 hover:bg-gray-50 -mx-6 px-6 max-sm:-mx-4 max-sm:px-4 transition-colors"
-                >
-                  {/* Brand logo */}
-                  <div className="shrink-0 w-10 h-10 flex items-center justify-center mt-0.5">
-                    <img
-                      src={`/${d.car_make}.webp`}
-                      alt={d.car_make}
-                      className="w-10 h-10 object-contain opacity-60 group-hover:opacity-90 transition-opacity"
-                    />
-                  </div>
+          </div>
+        </section>
 
-                  {/* Content */}
-                  <div className="flex-1 min-w-0">
-                    <h2 className="text-[16px] font-bold text-gray-900 leading-snug mb-1.5 group-hover:text-[#407BFF] transition-colors">
-                      {d.mensaje_usuario}
-                    </h2>
-
-                    {/* Meta */}
-                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mb-2.5">
-                      <span className="text-[12px] font-semibold text-gray-600">
-                        {d.car_make} {d.car_model} {d.car_year}
-                      </span>
-                      {d.city && (
-                        <span className="inline-flex items-center gap-1 text-[12px] text-gray-400">
-                          <MapPin className="w-3 h-3" />
-                          {d.city}
-                        </span>
-                      )}
-                      {d.fecha && (
-                        <span className="inline-flex items-center gap-1 text-[12px] text-gray-400">
-                          <Clock className="w-3 h-3" />
-                          {new Date(d.fecha).toLocaleDateString("es-CO", {
-                            day: "numeric",
-                            month: "short",
-                            year: "numeric",
-                          })}
-                        </span>
-                      )}
-                    </div>
-
-                    {/* Excerpt */}
-                    <p className="text-[13px] text-gray-500 leading-relaxed line-clamp-2">
-                      {d.diagnostico}
-                    </p>
-
-                    {/* Tags */}
-                    {d.servicios?.length > 0 && (
-                      <div className="flex flex-wrap gap-1.5 mt-2.5">
-                        {d.servicios.map((s, j) => (
-                          <span
-                            key={j}
-                            className="px-2 py-0.5 bg-gray-100 text-gray-500 text-[11px] font-medium rounded-full"
-                          >
-                            {s}
-                          </span>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Arrow */}
-                  <ChevronRight className="shrink-0 w-4 h-4 text-gray-300 group-hover:text-[#407BFF] mt-1 transition-colors max-sm:hidden" />
-                </a>
+        <section className="max-w-6xl mx-auto px-4 sm:px-6 py-10 sm:py-12" aria-label="Diagnósticos">
+          <p className="text-sm text-[#556070]" aria-live="polite">
+            {busqueda
+              ? `${visibles.length} ${visibles.length === 1 ? "resultado" : "resultados"} entre los ${items.length} cargados`
+              : `Mostrando ${items.length} de ${total}`}
+          </p>
+          {visibles.length > 0 ? (
+            <ul className="mt-4 grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              {visibles.map((d) => (
+                <li key={d.slug}>
+                  <TarjetaDiagnostico item={d} />
+                </li>
               ))}
+            </ul>
+          ) : (
+            <div className="mt-4 rounded-2xl border border-dashed border-[#DCE5F5] bg-[#F7FAFF] p-8 text-center">
+              <p className="font-semibold text-[#0F1B33]">{busqueda ? "No encontramos ese problema" : "Aún no hay diagnósticos publicados"}</p>
+              <p className="mt-1 text-[#556070]">Descríbelo y te damos las causas probables y los talleres que pueden ayudarte.</p>
+              <Link href="/diagnostico" className={`mt-4 inline-flex h-11 px-5 rounded-xl bg-[#2F6BFF] text-white font-semibold items-center hover:bg-[#1F56D6] ${foco}`}>
+                Hacer un diagnóstico
+              </Link>
             </div>
           )}
-
-          {/* Pagination */}
-          {totalPages > 1 && (
-            <div className="flex justify-center items-center gap-3 py-10">
+          {error && (
+            <p role="alert" className="mt-6 text-center text-sm text-[#B42318]">
+              {error}
+            </p>
+          )}
+          {hayMas && (
+            <div className="mt-8 text-center">
               <button
-                disabled={page === 1}
-                onClick={() => setPage((p) => p - 1)}
-                className="px-4 py-2 text-[13px] font-medium text-gray-500 border border-gray-200 rounded-lg disabled:opacity-40 hover:border-gray-300 transition-colors"
+                type="button"
+                onClick={cargarMas}
+                disabled={cargando}
+                className={`h-11 px-6 rounded-xl border border-[#DCE5F5] bg-white font-semibold text-[#0F1B33] inline-flex items-center gap-2 hover:bg-[#F5F8FF] disabled:opacity-60 ${foco}`}
               >
-                ← Anterior
-              </button>
-              <span className="text-[13px] text-gray-400">
-                Página{" "}
-                <span className="font-semibold text-gray-700">{page}</span> de{" "}
-                {totalPages}
-              </span>
-              <button
-                disabled={page === totalPages}
-                onClick={() => setPage((p) => p + 1)}
-                className="px-4 py-2 text-[13px] font-medium text-gray-500 border border-gray-200 rounded-lg disabled:opacity-40 hover:border-gray-300 transition-colors"
-              >
-                Siguiente →
+                {cargando && <Loader2 size={18} className="animate-spin" aria-hidden="true" />}
+                Cargar más diagnósticos
               </button>
             </div>
           )}
-
-          {/* ── CTA BANNER ────────────────────────────────────────────── */}
-          <div className="my-10 pt-10 border-t border-gray-100">
-            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
-              <div>
-                <p className="text-[11px] font-semibold uppercase tracking-[1px] text-gray-400 mb-2">
-                  ¿No encontraste tu problema?
-                </p>
-                <h2 className="text-[22px] font-bold text-gray-950 tracking-tight leading-snug mb-1">
-                  Obtén un diagnóstico personalizado
-                </h2>
-                <p className="text-[14px] text-gray-400 leading-relaxed max-w-md">
-                  Describe el problema de tu vehículo y recibe causas,
-                  soluciones y costos estimados en menos de 2 minutos.
-                </p>
-              </div>
-              <button
-                onClick={() => (window.location.href = "/diagnostico/nuevo")}
-                className="shrink-0 inline-flex items-center gap-2 px-5 py-3 bg-[#407BFF] text-white text-[14px] font-medium rounded-lg hover:opacity-90 transition-opacity whitespace-nowrap"
-              >
-                <Wrench className="w-4 h-4" />
-                Crear diagnóstico
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
+        </section>
+      </main>
       <FooterV2 />
     </>
   );
+}
+
+export async function getStaticProps() {
+  const { diagnosticosRecientes } = await import("@/src/lib/diagnosticosServer");
+  try {
+    const { items, total } = await diagnosticosRecientes({ limite: POR_PAGINA });
+    return { props: { iniciales: items, total }, revalidate: 1800 };
+  } catch (error) {
+    console.error("Error cargando diagnósticos:", error);
+    return { props: { iniciales: [], total: 0 }, revalidate: 60 };
+  }
 }

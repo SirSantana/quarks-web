@@ -78,6 +78,9 @@ const responseSchema = z.object({
   carYear: z.string().nullable(),
 });
 
+// Gemini puede tardar varios segundos: se da más tiempo a esta función en Vercel
+export const config = { maxDuration: 60 };
+
 // ================== HANDLER ==================
 export default async function handler(req, res) {
   if (req.method !== "POST") {
@@ -96,28 +99,42 @@ export default async function handler(req, res) {
     // 1️⃣ Obtener diagnóstico por slug
     const { data: diagnostic, error } = await supabase
       .from("diagnostics")
-      .select("*")
+      .select("id, status, mensaje_usuario, fecha")
       .eq("slug", slug)
-      .single();
+      .maybeSingle();
 
     if (error || !diagnostic) {
       return res.status(404).json({ error: "Diagnóstico no encontrado" });
     }
 
-    if (diagnostic.status !== "pending") {
+    // Si quedó "processing" más de 3 minutos desde que empezó, se da por caído y se reintenta
+    const atascado =
+      diagnostic.status === "processing" &&
+      diagnostic.fecha &&
+      Date.now() - new Date(diagnostic.fecha).getTime() > 3 * 60 * 1000;
+
+    // Se procesan los pendientes, los atascados y los que fallaron (botón "Intentar de nuevo")
+    if (diagnostic.status !== "pending" && diagnostic.status !== "error" && !atascado) {
       return res.status(200).json({
         message: "Diagnóstico ya procesado o en proceso",
         status: diagnostic.status,
       });
     }
 
-    diagnosticId = diagnostic.id;
-
-    // 2️⃣ Marcar como processing
-    await supabase
+    // 2️⃣ Tomarlo para procesar. Solo una llamada lo consigue (si llegan dos a la vez, la otra sale).
+    const { data: tomado } = await supabase
       .from("diagnostics")
-      .update({ status: "processing" })
-      .eq("id", diagnosticId);
+      // "fecha" pasa a ser la hora en que empezó el análisis (sirve para detectar uno atascado)
+      .update({ status: "processing", fecha: new Date().toISOString() })
+      .eq("id", diagnostic.id)
+      .eq("status", diagnostic.status)
+      .select("id");
+
+    if (!tomado || tomado.length === 0) {
+      return res.status(200).json({ message: "Diagnóstico en proceso", status: "processing" });
+    }
+
+    diagnosticId = diagnostic.id;
 
     const mensaje = diagnostic.mensaje_usuario || '';
 
