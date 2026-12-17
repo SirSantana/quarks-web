@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
 import { useQuery } from "@apollo/client";
 import { GET_CALIFICACION_OPINIONES } from "@/graphql/queries";
 import { MapPin, Star, Clock, CalendarClock } from "lucide-react";
@@ -9,7 +10,7 @@ import {
   enlaceWhatsapp,
   nombreLocalidad,
   normalizar,
-} from "./homeData";
+} from "./utilsTaller";
 
 function IconoWhatsapp(props) {
   return (
@@ -27,6 +28,14 @@ const ESTILO_ESTADO = {
 
 export default function TallerCard({ taller, numero, ahora, distancia, servicioActivo, destacado, onHover }) {
   const { data } = useQuery(GET_CALIFICACION_OPINIONES, { variables: { id: taller?.id } });
+  const [fotoFallo, setFotoFallo] = useState(false);
+  const fotoRef = useRef(null);
+  // Si la foto falló antes de que React cargara, onError no se dispara: se revisa al montar
+  useEffect(() => {
+    const img = fotoRef.current;
+    if (img && img.complete && img.naturalWidth === 0) setFotoFallo(true);
+  }, []);
+  const conFoto = Boolean(taller.fotoperfil) && !fotoFallo;
   const rating = Number(data?.getCalificacionOpiniones);
   const { estado, texto } = estadoHorario(taller.horario, ahora);
 
@@ -58,18 +67,13 @@ export default function TallerCard({ taller, numero, ahora, distancia, servicioA
         className="relative w-28 sm:w-full shrink-0 aspect-square sm:aspect-[16/9] bg-[#EEF4FF] overflow-hidden"
       >
         <img
-          src={taller.fotoperfil || "/taller-ilustration.webp"}
+          ref={fotoRef}
+          src={conFoto ? taller.fotoperfil : "/taller-ilustration.webp"}
           alt=""
           loading="lazy"
           decoding="async"
-          onError={(e) => {
-            // Si la foto no carga, se muestra la ilustración por defecto
-            if (!e.currentTarget.src.endsWith("/taller-ilustration.webp")) {
-              e.currentTarget.src = "/taller-ilustration.webp";
-              e.currentTarget.className = "w-full h-full object-contain p-4";
-            }
-          }}
-          className={`w-full h-full ${taller.fotoperfil ? "object-cover" : "object-contain p-4"}`}
+          onError={() => setFotoFallo(true)}
+          className={`w-full h-full ${conFoto ? "object-cover" : "object-contain p-4"}`}
         />
         <span className="absolute top-2 left-2 min-w-6 h-6 px-1.5 rounded-full bg-white text-[#0F1B33] text-xs font-semibold grid place-items-center shadow-sm">
           {numero}
