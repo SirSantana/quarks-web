@@ -1,6 +1,15 @@
 User-agent: *
-Disallow:
+Disallow: /api/
+Disallow: /dashboard/
+Disallow: /adminRegister
+Disallow: /editor
+Disallow: /hola
 
 # Sitemaps
-Sitemap: https://quarks.com.co/sitemap.xml
-Sitemap: https://quarks.com.co/sitemap.xmlTalleres
+Sitemap: https://www.quarks.com.co/sitemap.xml
+Sitemap: https://www.quarks.com.co/sitemap.xmlTalleres
+Sitemap: https://www.quarks.com.co/sitemap.xmlTerminos
+Sitemap: https://www.quarks.com.co/sitemap.xmlPicoyplaca
+Sitemap: https://www.quarks.com.co/sitemap.xmlRepuestos
+Sitemap: https://www.quarks.com.co/sitemap.xmlDiagnosticos
+Sitemap: https://www.quarks.com.co/sitemap.xmlObd

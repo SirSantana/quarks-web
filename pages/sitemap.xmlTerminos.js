@@ -85,13 +85,13 @@ const sections = [
     }
   
     return `<?xml version="1.0" encoding="UTF-8"?>
-    <urlset xmlns="https://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
       <url>
-        <loc>https://www.quarks.com.co</loc>
+        <loc>https://www.quarks.com.co/</loc>
       </url>
       ${posts.map(url => `
       <url>
-        <loc>https://www.quarks.com.co/glosario-terminos/${url}</loc>
+        <loc>https://www.quarks.com.co/glosario-terminos/${encodeURI(url)}</loc>
       </url>`).join('')}
     </urlset>`;
   };

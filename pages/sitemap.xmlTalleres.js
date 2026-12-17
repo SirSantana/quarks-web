@@ -8,19 +8,14 @@ const generateSiteMap = (data) => {
   }
 
   return `<?xml version="1.0" encoding="UTF-8"?>
-  <urlset xmlns="https://www.sitemaps.org/schemas/sitemap/0.9">
-    <url>
-      <loc>https://www.quarks.com.co</loc>
-    </url>
-    ${posts && posts.map(item => {
-    return `<url>
-        <loc>
-          https://www.quarks.com.co/${item.userName}
-        </loc>
-      </url>`;
-  }).join('')}
-  </urlset>
-  `;
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url>
+    <loc>https://www.quarks.com.co/</loc>
+  </url>
+  ${posts.filter(item => item?.userName).map(item => `<url>
+    <loc>https://www.quarks.com.co/${encodeURIComponent(item.userName)}</loc>
+  </url>`).join('')}
+</urlset>`;
 };
 
 function SiteMap() { }

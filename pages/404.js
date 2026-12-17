@@ -19,16 +19,17 @@ export default function Page404() {
   }, [])
 
   return (
-    <Layout title={'Pagina no encontrada 404'}>
+    <Layout title={'Página no encontrada | Quarks'}>
       <div style={{ marginTop: '32px' }} className={styles.containerListTalleres}>
         <div className={styles.containerVariedadTalleres}>
           <div style={{ display: 'flex', gap: '40px', flexDirection: 'column', alignItems: 'center' }}>
-            <img src='/carespejo.svg' className={styles.imgPrincipal} />
+            {/* carespejo.svg no existe en /public; se usa una ilustración que sí existe */}
+            <img src='/taller-ilustration.webp' alt='Ilustración de un taller mecánico' className={styles.imgPrincipal} />
             <a style={{ fontSize: '14px', }} href="https://storyset.com/transport">Illustrations by Storyset</a>
           </div>
           <div style={{ display: 'flex', gap: '40px', flexDirection: 'column' }}>
-            <h2 className={styles.title2}>404 Ops</h2>
-            <h4 className={styles.subtitle2}>No encontramos esta pagina, tenemos algunos problemas de congestion lo sentimos.<br /> Te sugerimos regresar al inicio</h4>
+            <h1 className={styles.title2}>Esta página no existe</h1>
+            <p className={styles.subtitle2}>Es posible que el enlace esté mal escrito o que la página se haya movido.<br /> Vuelve al inicio para buscar talleres, servicios y herramientas para tu carro.</p>
             <Link className={styles.button} href={'/'} style={{ textDecoration: 'none', fontSize: '14px', color: 'white' }}>
               Regresar al inicio
             </Link>

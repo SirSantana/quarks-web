@@ -25,14 +25,18 @@ const nextConfig = {
       }
     ],
   },
+  // Se quitó el encabezado global "Cache-Control: max-age=0": impedía que el navegador
+  // guardara en caché los archivos JS/CSS de /_next/static. Next.js ya pone por sí mismo
+  // la caché correcta en cada tipo de archivo y página.
+  // Las imágenes de /public sí se pueden guardar 7 días.
   async headers() {
     return [
       {
-        source: '/(.*)', // Aplica a todas las rutas
+        source: '/:file(.+\\.(?:webp|png|jpg|jpeg|svg|ico))',
         headers: [
           {
             key: 'Cache-Control',
-            value: 'public, max-age=0, must-revalidate', // Ajusta según tus necesidades
+            value: 'public, max-age=604800, stale-while-revalidate=86400',
           },
         ],
       },

@@ -1,33 +1,38 @@
 import { Html, Head, Main, NextScript } from 'next/document';
-import Script from 'next/script';
+
+const GA_ID = process.env.GOOGLE_ANALYTICS;
 
 export default function Document() {
   return (
     <Html lang="es">
       <Head>
-        {/* Carga de fuentes, si no lo haces en _app.js */}
-        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" />
-
-        {/* Cargar Ionicons y otros scripts estáticos */}
-        <Script
-          type="module"
-          strategy="afterInteractive"
-          src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.esm.js"
+        {/* Fuente Poppins: una sola carga (antes se descargaba dos veces) */}
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link
+          rel="stylesheet"
+          href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap"
         />
 
-        {/* Google Analytics */}
-        <Script
-          strategy="lazyOnload"
-          src={`https://www.googletagmanager.com/gtag/js?id=${process.env.GOOGLE_ANALYTICS}`}
-        />
-        <Script id="ga-script" strategy="lazyOnload">
-          {`
-            window.dataLayer = window.dataLayer || [];
-            function gtag(){dataLayer.push(arguments);}
-            gtag('js', new Date());
-            gtag('config', '${process.env.GOOGLE_ANALYTICS}');
-          `}
-        </Script>
+        {/* Ionicons (los scripts de tipo module se cargan diferidos, no bloquean) */}
+        <script type="module" src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.esm.js" />
+
+        {/* Google Analytics: next/script con afterInteractive/lazyOnload no funciona en _document */}
+        {GA_ID && (
+          <>
+            <script async src={`https://www.googletagmanager.com/gtag/js?id=${GA_ID}`} />
+            <script
+              dangerouslySetInnerHTML={{
+                __html: `
+                  window.dataLayer = window.dataLayer || [];
+                  function gtag(){dataLayer.push(arguments);}
+                  gtag('js', new Date());
+                  gtag('config', '${GA_ID}');
+                `,
+              }}
+            />
+          </>
+        )}
       </Head>
       <body>
         <Main />

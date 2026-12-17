@@ -1,193 +1,99 @@
 import Head from 'next/head'
-import { useState } from 'react'
+import Script from 'next/script'
 import { useRouter } from 'next/router'
 import HomeSep from '@/src/Components/LandingPage/HomeSep'
 import FooterV2 from '@/src/Components/Footer/FooterV2'
 import { categorias } from '@/src/data/Categorias'
-import sendWhatsappMessage from '@/utils/scripts'
 
+const SITE_URL = 'https://www.quarks.com.co'
+const OG_IMAGE = `${SITE_URL}/og-image.jpg`
+const DEFAULT_TITLE = 'Talleres mecánicos automotrices en Bogotá | Quarks'
+const DESCRIPTION =
+  'Encuentra el mejor taller para tu carro en Bogotá. Compara talleres mecánicos por servicio, ubicación y horario: frenos, cambio de aceite, clutch, suspensión, técnico-mecánica y más.'
 
-const tagsFix = [
-  'talleres abiertos hoy cerca de mi',
-  'taller mecánico 24 horas cerca de mi',
-  'paginas web de talleres mecanicos',
-  'taller mecanicos cerca de mi',
-  'taller de reparacion de automoviles',
-  'talleres de carro',
-  'mecanico cerca de mi',
-  'taller automotriz cerca de mi',
-  'talleres abiertos hoy cerca de mi',
-  'taller de coches cerca de mi',
-  'mecanico cerca',
-  'taller de coches',
-  'talleres abiertos hoy',
-  'talleres de carros cerca de mi',
-  'taller coche',
-  'talleres de autos cerca de mi',
-  'taller coches cerca de mi',
-  'taller mecanico cerca',
-  'servicio mecanico cerca de mi',
-  'talleres mecánicos cerca de mi',
-  'taller hispano cerca de mí',
-  'taller mecanico abierto cerca de mi',
-  'taller de mantenimiento automotriz',
-  'taller mecanico chevrolet',
-  'talleres automotrices cerca de mi',
-  'talleres de carro cerca de mi',
-  'mejor taller mecanico cerca de mi',
-  'talleres cerca de mi abiertos',
-  'taller de servicio automotriz',
-  'talleres abiertos cerca de mí',
-  'taller automotor',
-  'taller mecanico cerca de mi abierto hoy',
-  'un mecanico cerca de mi',
-  'taller automotriz 24 horas',
-  'taller mecanico abierto',
-  'taller mantenimiento automotriz',
-  'talleres abiertos los domingos',
-  'paginas de talleres mecanicos',
-  'talleres mecánicos abiertos hoy',
-  'mecanico cerca de mi ubicacion',
-  'buenos mecanicos',
-  'el mejor taller mecanico',
-  'empresas de talleres mecánicos',
-  'los mejores talleres mecanicos',
-  'mecanicos abiertos cerca de mi',
-  'mecánicos cerca de aquí',
-  'mejor taller automotriz',
-  'promociones de talleres automotrices',
-  'promociones en talleres mecanicos',
-  'promociones de taller mecanico',
-  'promociones taller mecanico',
-  'servicio taller mecanico',
-  'taller automecanica',
-  'taller automotriz cerca',
-  'taller automotriz chevrolet',
-  'taller coches abierto hoy',
-  'taller de carros 24 horas',
-  'taller de coche abierto hoy',
-  'taller de coches cerca',
-  'taller de coches más cercano',
-  'taller de diagnostico automotriz',
-  'taller de reparacion automotriz',
-  'taller de reparación de coches',
-  'taller diagnostico automotriz',
-]
-export default function Home({ initialQuery }) {
-  const [mode, setMode] = useState('Lista')
-  const handleClick = () => {
-    // Desplázate hacia arriba cuando se hace clic en el botón
-    setMode(mode === 'Lista' ? 'Mapa' : 'Lista')
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
+const normalizar = (texto = '') =>
+  texto
+    .toString()
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .trim()
+    .replace(/[\s_]+/g, '-')
+
+// Busca la categoría que corresponde al parámetro ?servicio=
+function buscarCategoria(servicio) {
+  if (!servicio) return null
+  const buscado = normalizar(Array.isArray(servicio) ? servicio[0] : servicio)
+  return (
+    categorias.find(
+      (c) => normalizar(c.url) === buscado || normalizar(c.db) === buscado || normalizar(c.nombre) === buscado
+    ) || null
+  )
+}
+
+export default function Home() {
   const { query } = useRouter()
-  let title = query?.servicio ? `Talleres de clutch en Bogota` : 'Talleres mecanicos automotrices de Bogotá'
+  const categoria = buscarCategoria(query?.servicio)
+  const title = categoria ? `Talleres de ${categoria.nombre} en Bogotá | Quarks` : DEFAULT_TITLE
+
   return (
     <>
       <Head>
         <title>{title}</title>
         <meta name="viewport" content="initial-scale=1.0, width=device-width" />
-        <meta name="description" content={`Encuentra los mejores talleres de carros con reseñas de usuarios y recomendaciones en Bogota. Taller automotriz de Servicios de ${categorias?.map(el => " " + el.nombre)}`} />
-        <meta name="keywords" content={"talleres de carros, reparación de automóviles, mantenimiento vehicular, servicio automotriz, mecánica automotriz, taller especializado, mecánico de confianza, repuestos y accesorios, diagnóstico automotriz, servicio de frenos, cambio de aceite, alineación y balanceo, sistema de suspensión, electricidad automotriz, servicio de carrocería, taller de chapa y pintura, cambio de llantas, sistema de escape, servicio de aire acondicionado, talleres en bogota, bogota, colombia, taller carro, talleres de carros"} />
-        <meta name='robots' content='follow, index, max-image-preview:large' />
-        <meta name='bingbot' content='follow, index' />
-        <meta name='GOOGLEBOT' content='follow, index' />
-        <meta name='language' content='es' />
+        <meta name="description" content={DESCRIPTION} />
+        <meta name="robots" content="index, follow, max-image-preview:large" />
+        <link rel="canonical" href={`${SITE_URL}/`} />
 
+        {/* Open Graph (WhatsApp, Facebook, LinkedIn) */}
+        <meta property="og:type" content="website" />
+        <meta property="og:site_name" content="Quarks" />
+        <meta property="og:locale" content="es_CO" />
+        <meta property="og:url" content={`${SITE_URL}/`} />
+        <meta property="og:title" content="Encuentra el mejor taller para tu carro en Bogotá" key="title" />
+        <meta property="og:description" content={DESCRIPTION} />
+        <meta property="og:image" content={OG_IMAGE} />
+        <meta property="og:image:width" content="1200" />
+        <meta property="og:image:height" content="630" />
+        <meta property="og:image:type" content="image/jpeg" />
+        <meta property="og:image:alt" content="Quarks: encuentra el mejor taller para tu carro en Bogotá" />
+
+        {/* Twitter / X */}
         <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:site" content="@quarks-automotriz" />
-        <meta name="twitter:creator" content="@quarks-automotriz" />
-        <meta name="twitter:title" content={"Directorio de Talleres de carros en Bogotá "} />
-        <meta name="twitter:image" content='/favicon.png' />
-        <meta name="url" content={`https://www.quarks.com.co/`} />
-        <meta property="url" content={`https://www.quarks.com.co/`} />
-        
-        <meta property="twitter:description" content={`Encuentra los mejores talleres con reseñas de usuarios y recomendaciones en Bogota. Servicios de ${categorias?.map(el => " " + el.nombre)}`} />
-        <meta property="og:title" content={"Los mejores Talleres mecanicos de carros en Bogotá "} key="title" />
-        {/* <meta property="og:image" content='/logo-background-quarks.svg' /> */}
-        <meta property="og:image" content='/favicon.png' />
-        
-
-        <meta property="og:image:url" content='/favicon.png' />
-        <meta property='og:description' content={`Encuentra los mejores talleres con reseñas de usuarios y recomendaciones en Bogota. Servicios de ${categorias?.map(el => " " + el.nombre)}`} />
-        <meta property='og:url' content={`https://www.quarks.com.co/`} />
-
-
-        <meta property='og:locale' content='es_CO' />
-        <meta property='og:locale:alternate' content='es_CO' />
-        <meta property='og:site_name' content='Quarks' />
-        <meta property="og:image:width" content='1080' />
-        <meta property="og:image:height" content='1080' />
-        <meta property="og:image:type" content='image/png' />
+        <meta name="twitter:title" content="Encuentra el mejor taller para tu carro en Bogotá" />
+        <meta name="twitter:description" content={DESCRIPTION} />
+        <meta name="twitter:image" content={OG_IMAGE} />
 
         <meta name="google-site-verification" content="O_W8kGCJz8lwIupFfTJjUS4z3M7xEh24pXVJQAyvVw0" />
-        <link rel="icon" href='/favicon.webp' />
-        <link rel="icon" type="image/png" href="/favicon.png" sizes="32x32" />
-<link rel="icon" type="image/x-icon" href="/favicon.png" />
-        {/* <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" /> */}
-        {process.env.NODE_ENV === "production" && (
-          <script
-            async
-            defer
+        <link rel="icon" href="/favicon.ico" sizes="any" />
+        <link rel="icon" type="image/png" href="/favicon.png" />
+        <link rel="apple-touch-icon" href="/favicon.png" />
+      </Head>
+
+      {process.env.NODE_ENV === 'production' && (
+        <>
+          {/* Google AdSense */}
+          <Script
+            id="adsense"
+            strategy="afterInteractive"
             src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1233996863721897"
             crossOrigin="anonymous"
-          ></script>
-        )}
-
-        {process.env.NODE_ENV === "production" && (
-          <script
-            async
-            defer
-            dangerouslySetInnerHTML={{
-              __html: `
-          (function(c,l,a,r,i,t,y){
-            c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
-            t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
-            y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
-          })(window, document, "clarity", "script", "jh3neqgrnc");
-        `,
-            }}
           />
-        )}
-      </Head>
-      <div styles={{ width: '100%' }}>
-        {/* <HomeMarch initialQuery={initialQuery} mode={mode} /> */}
-        {/* <BasicHome /> */}
+          {/* Microsoft Clarity */}
+          <Script id="clarity" strategy="afterInteractive">
+            {`(function(c,l,a,r,i,t,y){
+              c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+              t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+              y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+            })(window, document, "clarity", "script", "jh3neqgrnc");`}
+          </Script>
+        </>
+      )}
+
+      <div style={{ width: '100%' }}>
         <HomeSep />
-        {/* <button onClick={()=>sendWhatsappMessage({numero:'3153552551'})}>Wha</button> */}
-        {/* <SectionTalleresServicios />
-        <ListTalleresLanding />
-        <ActividadReciente />
-        <SectionCotizaciones />
-        <SectionVariedadTalleres />
-        <SectionPasos />
-        <SectionGrowthTaller />
-
-        <SectionCalculadoraCombustible />
-
-        <section style={{ display: 'flex', margin: '0 auto', marginBottom: '64px', maxWidth: '900px', gap: '8px', width: '90%', flexWrap: 'wrap', flexDirection: 'row', alignItems: 'center' }}>
-          {tagsFix.map(tag => (
-            <p key={tag} style={{ fontSize: '14px', fontWeight: '500', padding: '4px 12px', border: '1px solid #c5c5c5', borderRadius: '16px', backgroundColor: 'white' }}>{tag}</p>
-          ))}
-        </section> */}
-
-        {/* <div className={styles.divBtnFooter}>
-          <Button onClick={handleClick} size={ButtonSize.sm} variant={ButtonVariant.secondary} icon={mode === 'Lista' ? IconCatalog.mapa : IconCatalog.lista}>
-            Mostrar {mode === 'Mapa' ? 'Lista' : 'Mapa'}
-          </Button>
-        </div> */}
-
       </div>
-      {/* <Footer /> */}
       <FooterV2 />
-
     </>
   )
-}
-export async function getServerSideProps({ query }) {
-  return {
-    props: {
-      initialQuery: query,
-    },
-  };
 }

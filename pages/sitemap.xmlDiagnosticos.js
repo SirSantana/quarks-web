@@ -1,7 +1,8 @@
 // pages/sitemap.xml.js
 
 export async function getServerSideProps({ res }) {
-  const BASE_URL = process.env.NEXT_PUBLIC_VERCEL_URL;
+  const BASE_URL = process.env.NEXT_PUBLIC_VERCEL_URL; // usado solo para llamar a la API
+  const SITE_URL = "https://www.quarks.com.co/"; // dominio público para las URLs del sitemap
 
   try {
     // Obtener TODOS los diagnósticos (sin paginación)
@@ -20,7 +21,7 @@ export async function getServerSideProps({ res }) {
         const lastmod = diagnostico.created_at || new Date().toISOString();
         return `
     <url>
-      <loc>${BASE_URL}diagnostico/${diagnostico.slug}</loc>
+      <loc>${SITE_URL}diagnostico/${diagnostico.slug}</loc>
       <lastmod>${new Date(lastmod).toISOString()}</lastmod>
       <changefreq>weekly</changefreq>
       <priority>0.8</priority>
@@ -32,28 +33,22 @@ export async function getServerSideProps({ res }) {
     const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>${BASE_URL}</loc>
+    <loc>${SITE_URL}</loc>
     <lastmod>${new Date().toISOString()}</lastmod>
     <changefreq>daily</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>${BASE_URL}diagnosticos</loc>
+    <loc>${SITE_URL}diagnosticos</loc>
     <lastmod>${new Date().toISOString()}</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>${BASE_URL}diagnostico/nuevo</loc>
+    <loc>${SITE_URL}diagnostico/nuevo</loc>
     <lastmod>${new Date().toISOString()}</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>${BASE_URL}talleres</loc>
-    <lastmod>${new Date().toISOString()}</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
   </url>
   ${diagnosticosUrls}
 </urlset>`;
@@ -70,7 +65,7 @@ export async function getServerSideProps({ res }) {
     const fallbackSitemap = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>${BASE_URL}</loc>
+    <loc>${SITE_URL}</loc>
     <lastmod>${new Date().toISOString()}</lastmod>
     <changefreq>daily</changefreq>
     <priority>1.0</priority>

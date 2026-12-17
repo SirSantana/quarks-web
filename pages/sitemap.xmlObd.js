@@ -7,7 +7,8 @@ import path from "path";
 import matter from "gray-matter";
 
 const CONTENT_DIR = path.join(process.cwd(), "utils/content/codes");
-const BASE_URL    = process.env.NEXT_PUBLIC_VERCEL_URL;
+// Dominio fijo para las URLs del sitemap (NEXT_PUBLIC_VERCEL_URL puede apuntar a *.vercel.app)
+const BASE_URL    = "https://www.quarks.com.co/";
 
 function slugify(str = "") {
   return str
