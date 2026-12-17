@@ -22,8 +22,6 @@
     "cookie": "^1.0.2",
     "d3-geo": "^3.1.1",
     "dotenv": "16.0.3",
-    "eslint": "8.35.0",
-    "eslint-config-next": "13.2.3",
     "framer-motion": "^12.42.2",
     "graphql": "15.8.0",
     "gray-matter": "^4.0.3",
@@ -32,8 +30,8 @@
     "leaflet.markercluster": "^1.5.3",
     "lucide-react": "^0.508.0",
     "memory-cache": "^0.2.0",
-    "next": "13.4.19",
-    "next-auth": "^4.22.1",
+    "next": "^15.5.31",
+    "next-auth": "^4.24.15",
     "nominatim-browser": "^2.1.0",
     "openai": "^4.97.0",
     "rc-slider": "^10.2.1",
@@ -64,10 +62,9 @@
   "devDependencies": {
     "@tailwindcss/postcss": "^4.1.17",
     "autoprefixer": "^10.4.21",
-    "eslint": "8.27.0",
-    "eslint-config-next": "13.0.2",
+    "eslint": "^8.57.1",
+    "eslint-config-next": "^15.5.31",
     "postcss": "^8.5.6",
     "tailwindcss": "^4.1.17"
   }
 }
-
