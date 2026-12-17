@@ -1,40 +1,74 @@
 import Head from 'next/head'
 import Script from 'next/script'
 import { useRouter } from 'next/router'
-import HomeSep from '@/src/Components/LandingPage/HomeSep'
+import HomeV2 from '@/src/Components/HomeV2/HomeV2'
 import FooterV2 from '@/src/Components/Footer/FooterV2'
-import { categorias } from '@/src/data/Categorias'
+import { SERVICIOS, TALLERES, FAQS, SITE_URL, normalizar } from '@/src/Components/HomeV2/homeData'
 
-const SITE_URL = 'https://www.quarks.com.co'
 const OG_IMAGE = `${SITE_URL}/og-image.jpg`
-const DEFAULT_TITLE = 'Talleres mecánicos automotrices en Bogotá | Quarks'
+const DEFAULT_TITLE = 'Talleres mecánicos en Bogotá: horarios, servicios y opiniones | Quarks'
 const DESCRIPTION =
-  'Encuentra el mejor taller para tu carro en Bogotá. Compara talleres mecánicos por servicio, ubicación y horario: frenos, cambio de aceite, clutch, suspensión, técnico-mecánica y más.'
+  'Encuentra talleres mecánicos en Bogotá cerca de ti. Mira quién está abierto ahora y compara servicios de frenos, aceite, suspensión, motor y más. Gratis.'
 
-const normalizar = (texto = '') =>
-  texto
-    .toString()
-    .toLowerCase()
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .trim()
-    .replace(/[\s_]+/g, '-')
-
-// Busca la categoría que corresponde al parámetro ?servicio=
-function buscarCategoria(servicio) {
-  if (!servicio) return null
-  const buscado = normalizar(Array.isArray(servicio) ? servicio[0] : servicio)
-  return (
-    categorias.find(
-      (c) => normalizar(c.url) === buscado || normalizar(c.db) === buscado || normalizar(c.nombre) === buscado
-    ) || null
-  )
+// Datos estructurados (schema.org) para que Google entienda la página
+const JSON_LD = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'Organization',
+      '@id': `${SITE_URL}/#organizacion`,
+      name: 'Quarks',
+      url: `${SITE_URL}/`,
+      logo: `${SITE_URL}/favicon.png`,
+    },
+    {
+      '@type': 'WebSite',
+      '@id': `${SITE_URL}/#sitio`,
+      name: 'Quarks',
+      url: `${SITE_URL}/`,
+      inLanguage: 'es-CO',
+      publisher: { '@id': `${SITE_URL}/#organizacion` },
+    },
+    {
+      '@type': 'ItemList',
+      name: 'Talleres mecánicos en Bogotá',
+      numberOfItems: TALLERES.length,
+      itemListElement: TALLERES.map((t, i) => ({
+        '@type': 'ListItem',
+        position: i + 1,
+        item: {
+          '@type': 'AutoRepair',
+          name: t.nombre,
+          url: `${SITE_URL}/${t.userName}`,
+          ...(t.fotoperfil ? { image: t.fotoperfil } : {}),
+          address: {
+            '@type': 'PostalAddress',
+            streetAddress: t.direccion,
+            addressLocality: 'Bogotá',
+            addressRegion: 'Bogotá D.C.',
+            addressCountry: 'CO',
+          },
+          ...(t.lat && t.lng ? { geo: { '@type': 'GeoCoordinates', latitude: t.lat, longitude: t.lng } } : {}),
+        },
+      })),
+    },
+    {
+      '@type': 'FAQPage',
+      mainEntity: FAQS.map((f) => ({
+        '@type': 'Question',
+        name: f.p,
+        acceptedAnswer: { '@type': 'Answer', text: f.r },
+      })),
+    },
+  ],
 }
 
 export default function Home() {
   const { query } = useRouter()
-  const categoria = buscarCategoria(query?.servicio)
-  const title = categoria ? `Talleres de ${categoria.nombre} en Bogotá | Quarks` : DEFAULT_TITLE
+  const servicio = SERVICIOS.find(
+    (x) => typeof query?.servicio === 'string' && (x.id === query.servicio || normalizar(x.slug) === normalizar(query.servicio))
+  )
+  const title = servicio ? `Talleres de ${servicio.label.toLowerCase()} en Bogotá | Quarks` : DEFAULT_TITLE
 
   return (
     <>
@@ -50,7 +84,7 @@ export default function Home() {
         <meta property="og:site_name" content="Quarks" />
         <meta property="og:locale" content="es_CO" />
         <meta property="og:url" content={`${SITE_URL}/`} />
-        <meta property="og:title" content="Encuentra el mejor taller para tu carro en Bogotá" key="title" />
+        <meta property="og:title" content="Talleres mecánicos en Bogotá, cerca de ti" key="title" />
         <meta property="og:description" content={DESCRIPTION} />
         <meta property="og:image" content={OG_IMAGE} />
         <meta property="og:image:width" content="1200" />
@@ -60,7 +94,7 @@ export default function Home() {
 
         {/* Twitter / X */}
         <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:title" content="Encuentra el mejor taller para tu carro en Bogotá" />
+        <meta name="twitter:title" content="Talleres mecánicos en Bogotá, cerca de ti" />
         <meta name="twitter:description" content={DESCRIPTION} />
         <meta name="twitter:image" content={OG_IMAGE} />
 
@@ -68,6 +102,7 @@ export default function Home() {
         <link rel="icon" href="/favicon.ico" sizes="any" />
         <link rel="icon" type="image/png" href="/favicon.png" />
         <link rel="apple-touch-icon" href="/favicon.png" />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(JSON_LD) }} />
       </Head>
 
       {process.env.NODE_ENV === 'production' && (
@@ -90,9 +125,7 @@ export default function Home() {
         </>
       )}
 
-      <div style={{ width: '100%' }}>
-        <HomeSep />
-      </div>
+      <HomeV2 />
       <FooterV2 />
     </>
   )
