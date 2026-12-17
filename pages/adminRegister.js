@@ -183,3 +183,10 @@ export default function adminRegister() {
   )
 
 }
+// Página interna: cerrada en producción (responde 404) y solo disponible en `npm run dev`.
+export async function getServerSideProps() {
+  if (process.env.NODE_ENV === "production") {
+    return { notFound: true };
+  }
+  return { props: {} };
+}
