@@ -1,25 +1,15 @@
-import { categorias } from "@/src/data/Categorias";
+import { SERVICIOS_PAGINA, urlServicio } from "@/src/Components/Servicios/serviciosData";
 
 const SITE_URL = "https://www.quarks.com.co";
 
-const generateSiteMap = (data) => {
-  // Convierte "Aire acondicionado" -> "aire-acondicionado" y elimina repetidos
-  const slugs = [
-    ...new Set(
-      data
-        .filter((item) => item?.url)
-        .map((item) => item.url.toLowerCase().trim().replace(/\s+/g, "-"))
-    ),
-  ];
-
-  const urls = slugs
-    .map(
-      (slug) => `
+// Home + una URL oficial por servicio (sin tildes, la misma que usan los enlaces del sitio)
+const generateSiteMap = () => {
+  const urls = SERVICIOS_PAGINA.map(
+    (s) => `
   <url>
-    <loc>${SITE_URL}/explore/talleres/carro/${slug}/bogota</loc>
+    <loc>${SITE_URL}${urlServicio(s.slug)}</loc>
   </url>`
-    )
-    .join("");
+  ).join("");
 
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
@@ -32,15 +22,11 @@ const generateSiteMap = (data) => {
 function SiteMap() {}
 
 export const getServerSideProps = async ({ res }) => {
-  const sitemap = generateSiteMap(categorias);
   res.setHeader("Content-Type", "text/xml");
   res.setHeader("Cache-Control", "public, s-maxage=86400, stale-while-revalidate");
-  res.write(sitemap);
+  res.write(generateSiteMap());
   res.end();
-
-  return {
-    props: {},
-  };
+  return { props: {} };
 };
 
 export default SiteMap;

@@ -36,7 +36,8 @@ export default function TallerCard({ taller, numero, ahora, distancia, servicioA
     if (img && img.complete && img.naturalWidth === 0) setFotoFallo(true);
   }, []);
   const conFoto = Boolean(taller.fotoperfil) && !fotoFallo;
-  const rating = Number(data?.getCalificacionOpiniones);
+  // Calificación de Quarks; si aún no tiene, la de Google Maps (cuando la página la envía)
+  const rating = Number(data?.getCalificacionOpiniones) || Number(taller?.promediocalificacionesmaps) || 0;
   const { estado, texto } = estadoHorario(taller.horario, ahora);
 
   // Primero los servicios que coinciden con la búsqueda, luego el resto
