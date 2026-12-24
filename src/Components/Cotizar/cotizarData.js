@@ -96,7 +96,8 @@ export function armarDescripcion(f, servicio, numTalleres) {
 export const vehiculoTexto = (f) => [f.marca !== "Otra" && f.marca, f.modelo.trim(), f.anio].filter(Boolean).join(" ");
 
 // Enlace de WhatsApp al taller con el resumen de la solicitud
-export function whatsappCotizacion(taller, f, servicio) {
+// Si hay enlaceRespuesta, el taller puede contestar en Quarks con un precio aproximado o el valor de la revisión
+export function whatsappCotizacion(taller, f, servicio, enlaceRespuesta = "") {
   const propio = String(taller?.whatsapp || taller?.telefono || "").replace(/\D/g, "");
   const indicativo = String(taller?.indicativo || "+57").replace(/\D/g, "") || "57";
   const numero = !propio ? WHATSAPP_QUARKS : propio.length > 10 ? propio : `${indicativo}${propio}`;
@@ -109,6 +110,8 @@ export function whatsappCotizacion(taller, f, servicio) {
     f.urgencia && `📅 ${urgenciaLabel(f.urgencia)}`,
     "",
     "¿Cuánto me costaría y cuándo me pueden atender?",
+    enlaceRespuesta ? "" : null,
+    enlaceRespuesta ? `Si prefieres, respóndeme aquí con un precio aproximado o lo que cuesta revisarlo: ${enlaceRespuesta}` : null,
   ];
   return `https://wa.me/${numero}?text=${encodeURIComponent(lineas.filter((l) => typeof l === "string").join("\n"))}`;
 }

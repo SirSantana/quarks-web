@@ -148,10 +148,7 @@ export function jsonLdTaller(data, url) {
     itemListElement: pasos.map((p, i) => ({ "@type": "ListItem", position: i + 1, ...p })),
   };
 
-  const faq = {
-    "@type": "FAQPage",
-    mainEntity: preguntasFrecuentes(data).map((f) => ({ "@type": "Question", name: f.p, acceptedAnswer: { "@type": "Answer", text: f.r } })),
-  };
-
-  return { "@context": "https://schema.org", "@graph": [negocio, migas, faq] };
+  // El perfil ya no tiene una sección de preguntas frecuentes visible, así que no se declara FAQPage
+  // (Google pide que el contenido marcado se vea en la página).
+  return { "@context": "https://schema.org", "@graph": [negocio, migas] };
 }

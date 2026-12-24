@@ -766,3 +766,48 @@ export const GET_NEGOCIOVDOS_ONE = gql`
         }
     }
 `
+
+// ── Cotizaciones con varios talleres (respuesta desde enlace) ──
+const CAMPOS_RESPUESTA_COTIZACION = `
+  tipo
+  precioDesde
+  precioHasta
+  incluye
+  valorRevision
+  disponibilidad
+  nota
+  fecha
+`;
+const CAMPOS_SOLICITUD_COTIZACION = `
+  servicio
+  trabajos
+  detalle
+  marca
+  modelo
+  anio
+  kilometraje
+  localidad
+  urgencia
+  nombre
+  fecha
+`;
+export const GET_COTIZACION_TALLER = gql`
+  query getCotizacionTaller($token: String!) {
+    getCotizacionTaller(token: $token) {
+      numTalleres
+      solicitud { ${CAMPOS_SOLICITUD_COTIZACION} }
+      taller { id nombre userName fotoperfil respuesta { ${CAMPOS_RESPUESTA_COTIZACION} } }
+    }
+  }
+`;
+export const GET_COTIZACION_CLIENTE = gql`
+  query getCotizacionCliente($token: String!) {
+    getCotizacionCliente(token: $token) {
+      solicitud { ${CAMPOS_SOLICITUD_COTIZACION} }
+      talleres {
+        id nombre userName fotoperfil localidad whatsapp telefono indicativo promediocalificacionesmaps
+        respuesta { ${CAMPOS_RESPUESTA_COTIZACION} }
+      }
+    }
+  }
+`;

@@ -9,7 +9,7 @@ import React, { useState, useMemo, useRef, useEffect, useCallback } from 'react'
 const SHORT_LIMIT = 60; // segundos: <= 60 = video corto
 const MONEY_RE = /ingreso|revenue|earn|monetiz/i; // columnas de dinero
 const TOTAL_KEY = 'Ingresos totales (suma)'; // columna calculada si hay 2+ columnas de ingresos
-const RPM_KEY = 'RPM (USD)'; // columna calculada: ingresos por cada 1.000 de alcance
+const RPM_KEY = 'RPnpm M (USD)'; // columna calculada: ingresos por cada 1.000 de alcance
 
 const nf = new Intl.NumberFormat('es-CO', { maximumFractionDigits: 2 });
 const nfCompact = new Intl.NumberFormat('es', { notation: 'compact', maximumFractionDigits: 1 });

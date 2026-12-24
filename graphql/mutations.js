@@ -271,3 +271,29 @@ mutation createReportPrice($combustible:String, $precio:String,$nombre:String, $
   createReportPrice(input:{combustible:$combustible, precio:$precio, nombre:$nombre, email:$email, gasolinera:$gasolinera})
 }
 `
+// ── Cotizaciones con varios talleres (respuesta desde enlace) ──
+export const CREAR_SOLICITUD_COTIZACION = gql`
+  mutation crearSolicitudCotizacion($input: CrearSolicitudCotizacionInput!) {
+    crearSolicitudCotizacion(input: $input) {
+      tokenCliente
+      talleres {
+        almacen
+        token
+      }
+    }
+  }
+`;
+export const RESPONDER_COTIZACION = gql`
+  mutation responderCotizacion($token: String!, $input: RespuestaCotizacionInput!) {
+    responderCotizacion(token: $token, input: $input) {
+      tipo
+      precioDesde
+      precioHasta
+      incluye
+      valorRevision
+      disponibilidad
+      nota
+      fecha
+    }
+  }
+`;
