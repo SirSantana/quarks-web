@@ -3,7 +3,8 @@ import Script from 'next/script'
 import { useRouter } from 'next/router'
 import HomeV2 from '@/src/Components/HomeV2/HomeV2'
 import FooterV2 from '@/src/Components/Footer/FooterV2'
-import { SERVICIOS, TALLERES, FAQS, SITE_URL, normalizar } from '@/src/Components/HomeV2/homeData'
+import { SERVICIOS, FAQS, SITE_URL, normalizar } from '@/src/Components/HomeV2/homeData'
+import { todosLosTalleres } from '@/src/lib/talleresTodos'
 
 const OG_IMAGE = `${SITE_URL}/og-image.jpg`
 const DEFAULT_TITLE = 'Talleres mecánicos en Bogotá: horarios, servicios y opiniones | Quarks'
@@ -11,7 +12,7 @@ const DESCRIPTION =
   'Encuentra talleres mecánicos en Bogotá cerca de ti. Mira quién está abierto ahora y compara servicios de frenos, aceite, suspensión, motor y más. Gratis.'
 
 // Datos estructurados (schema.org) para que Google entienda la página
-const JSON_LD = {
+const crearJsonLd = (TALLERES) => ({
   '@context': 'https://schema.org',
   '@graph': [
     {
@@ -33,7 +34,7 @@ const JSON_LD = {
       '@type': 'ItemList',
       name: 'Talleres mecánicos en Bogotá',
       numberOfItems: TALLERES.length,
-      itemListElement: TALLERES.map((t, i) => ({
+      itemListElement: TALLERES.slice(0, 60).map((t, i) => ({
         '@type': 'ListItem',
         position: i + 1,
         item: {
@@ -61,9 +62,9 @@ const JSON_LD = {
       })),
     },
   ],
-}
+})
 
-export default function Home() {
+export default function Home({ talleres = [] }) {
   const { query } = useRouter()
   const servicio = SERVICIOS.find(
     (x) => typeof query?.servicio === 'string' && (x.id === query.servicio || normalizar(x.slug) === normalizar(query.servicio))
@@ -102,7 +103,7 @@ export default function Home() {
         <link rel="icon" href="/favicon.ico" sizes="any" />
         <link rel="icon" type="image/png" href="/favicon.png" />
         <link rel="apple-touch-icon" href="/favicon.png" />
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(JSON_LD) }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(crearJsonLd(talleres)) }} />
       </Head>
 
       {process.env.NODE_ENV === 'production' && (
@@ -125,8 +126,14 @@ export default function Home() {
         </>
       )}
 
-      <HomeV2 />
+      <HomeV2 talleres={talleres} />
       <FooterV2 />
     </>
   )
+}
+
+// La lista sale de la API y se regenera como máximo cada hora (si la API falla, usa talleres.json)
+export async function getStaticProps() {
+  const talleres = await todosLosTalleres()
+  return { props: { talleres }, revalidate: 3600 }
 }

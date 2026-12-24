@@ -1,4 +1,4 @@
-import talleres from '@/src/data/talleres.json'
+import { todosLosTalleres } from '@/src/lib/talleresTodos'
 const generateSiteMap = (data) => {
 
   const posts= [];
@@ -21,10 +21,9 @@ const generateSiteMap = (data) => {
 function SiteMap() { }
 
 export const getServerSideProps = async ({ res }) => {
-  
-  const sitemap = generateSiteMap(talleres.talleres);
-
-  
+  // Lista de la API (con talleres.json como respaldo si la API falla)
+  const sitemap = generateSiteMap(await todosLosTalleres());
+  res.setHeader('Cache-Control', 'public, s-maxage=3600, stale-while-revalidate=86400');
 
   res.setHeader('Content-Type', 'text/xml');
   res.write(sitemap);

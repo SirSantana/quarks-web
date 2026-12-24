@@ -192,6 +192,12 @@ export default function PerfilTaller({ data, similares = [] }) {
         </Link>
       </div>
       <p className="mt-3 text-xs text-[#556070]">Contactar al taller desde Quarks no tiene costo.</p>
+      <Link
+        href={`/cotizar?taller=${encodeURIComponent(data?.userName || "")}`}
+        className={`mt-4 block rounded-xl bg-[#EEF4FF] px-4 py-3 text-sm text-[#1F4FCC] hover:bg-[#E2ECFF] ${foco}`}
+      >
+        <span className="font-semibold">Compara precios:</span> pide cotización a este taller y a otros 2 que hagan el mismo trabajo.
+      </Link>
       {redes.length > 0 && (
         <div className="mt-5 pt-5 border-t border-[#EEF2F8] flex flex-wrap gap-2">
           {redes.map(({ href, label, icono: Icono }) => (
@@ -357,6 +363,36 @@ export default function PerfilTaller({ data, similares = [] }) {
       {/* ───────── Contenido ───────── */}
       <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8 lg:grid lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-8">
         <div className="space-y-5 sm:space-y-6">
+          {/* Pedir precio a varios talleres */}
+          <section aria-labelledby="t-cotizar" className="rounded-2xl bg-[#0F1B33] text-white p-5 sm:p-6">
+            <h2 id="t-cotizar" className="text-lg sm:text-xl font-semibold">¿Quieres comparar precios antes de decidir?</h2>
+            <p className="mt-1.5 text-[15px] text-[#C9D6F2]">
+              Cuéntanos qué necesita tu carro y pide precio a {data?.nombre} y a otros talleres que hagan el mismo trabajo, en un solo paso.
+            </p>
+            {conPagina.length > 0 && (
+              <div className="mt-4">
+                <p className="text-sm text-[#C9D6F2] mb-2">¿Qué necesitas?</p>
+                <div className="flex flex-wrap gap-2">
+                  {conPagina.slice(0, 5).map((s) => (
+                    <Link
+                      key={s.id}
+                      href={`/cotizar?taller=${encodeURIComponent(data?.userName || "")}&servicio=${encodeURIComponent(s.slug)}`}
+                      className={`h-10 px-3.5 rounded-full bg-white/10 border border-white/20 text-sm font-medium inline-flex items-center hover:bg-white hover:text-[#0F1B33] ${foco}`}
+                    >
+                      {s.label}
+                    </Link>
+                  ))}
+                </div>
+              </div>
+            )}
+            <Link
+              href={`/cotizar?taller=${encodeURIComponent(data?.userName || "")}`}
+              className={`mt-5 h-12 px-5 rounded-xl bg-[#2F6BFF] text-white font-semibold inline-flex items-center justify-center hover:bg-[#407BFF] ${foco}`}
+            >
+              Pedir precio a varios talleres
+            </Link>
+          </section>
+
           {/* Acerca de */}
           {data?.acercanegocio && (
             <Seccion id="acerca" titulo={`Acerca de ${data?.nombre}`}>

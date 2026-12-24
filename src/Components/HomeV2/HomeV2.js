@@ -15,10 +15,9 @@ import {
   SeccionTalleres,
 } from "./Secciones";
 import {
-  TALLERES,
   SERVICIOS,
   SERVICIOS_DESTACADOS,
-  LOCALIDADES,
+  localidadesDe,
   nombreLocalidad,
   normalizar,
   textoBuscable,
@@ -34,12 +33,14 @@ const MapaTalleres = dynamic(() => import("./MapaTalleres"), {
 });
 
 const POR_PAGINA = 12;
-const INDICE_BUSQUEDA = TALLERES.map((t) => ({ taller: t, texto: textoBuscable(t) }));
 
 const foco = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2F6BFF]";
 
-export default function HomeV2() {
+export default function HomeV2({ talleres = [] }) {
   const router = useRouter();
+  const TALLERES = talleres;
+  const LOCALIDADES = useMemo(() => localidadesDe(talleres), [talleres]);
+  const INDICE_BUSQUEDA = useMemo(() => talleres.map((t) => ({ taller: t, texto: textoBuscable(t) })), [talleres]);
   const resultadosRef = useRef(null);
 
   const [texto, setTexto] = useState("");
@@ -115,7 +116,7 @@ export default function HomeV2() {
 
   const abiertosAhora = useMemo(
     () => (ahora ? TALLERES.filter((t) => estadoHorario(t.horario, ahora).estado === "abierto").length : null),
-    [ahora]
+    [ahora, TALLERES]
   );
 
   const resultados = useMemo(() => {
@@ -137,7 +138,7 @@ export default function HomeV2() {
       );
     }
     return lista;
-  }, [texto, servicio, localidad, soloAbiertos, orden, usuario, ahora]);
+  }, [texto, servicio, localidad, soloAbiertos, orden, usuario, ahora, INDICE_BUSQUEDA]);
 
   const visibles = resultados.slice(0, cantidad);
   const hayFiltros = Boolean(texto.trim() || servicio || localidad || soloAbiertos);
@@ -500,8 +501,9 @@ export default function HomeV2() {
         )}
       </section>
 
-      <SeccionServicios />
+      <SeccionServicios talleres={talleres} />
       <SeccionLocalidades
+        talleres={talleres}
         onElegir={(l) => {
           setLocalidad(l);
           irAResultados();

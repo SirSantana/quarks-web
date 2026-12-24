@@ -1,15 +1,19 @@
 import React, { useState } from 'react';
-import { X, Phone, User, Wrench } from 'lucide-react';
+import { X, Phone, User, Wrench, Car } from 'lucide-react';
 import { servicios } from '@/pages/[id]/agendar';
 import { useMutation } from '@apollo/client';
 import { CREATE_SOLICITUD_SERVICIO } from '@/graphql/mutations';
+import { MARCAS } from '@/src/Components/Cotizar/cotizarData';
 
 export default function CallModal({ isOpen, onClose, taller }) {
   const [formData, setFormData] = useState({
     celular: '',
     indicativo: '+57',
-    servicios:""
+    servicios:"",
+    marca: '',
+    referencia: '',
   });
+  const [autorizaSeguimiento, setAutorizaSeguimiento] = useState(false);
 const [createSolicitudServicio, { loading, data, error }] = useMutation(CREATE_SOLICITUD_SERVICIO, {
     onCompleted: () => {
       setTimeout(() => {
@@ -32,7 +36,17 @@ const [createSolicitudServicio, { loading, data, error }] = useMutation(CREATE_S
       alert('Por favor completa todos los campos');
       return;
     }
-createSolicitudServicio({ variables: {...formData, servicios:[formData.servicios], almacen: taller.id, indicativo:formData?.indicativo ?formData.indicativo:'+57'} })
+    // La API solo tiene un campo libre: ahí queda el origen y si autorizó el seguimiento
+    const descripcion = `[Llamada desde Quarks] Seguimiento de Quarks: ${autorizaSeguimiento ? 'autorizado' : 'no autorizado'}.`;
+    createSolicitudServicio({ variables: {
+      ...formData,
+      marca: formData.marca || undefined,
+      referencia: formData.referencia.trim() || undefined,
+      descripcion,
+      servicios:[formData.servicios],
+      almacen: taller.id,
+      indicativo:formData?.indicativo ?formData.indicativo:'+57'
+    } })
 
 
     // Realizar la llamada
@@ -88,6 +102,35 @@ createSolicitudServicio({ variables: {...formData, servicios:[formData.servicios
                   ))}
                 </select>
               </div>
+            {/* Carro (opcional) */}
+            <div>
+              <label className="flex items-center gap-2 text-sm font-semibold text-gray-900 mb-2">
+                <Car className="w-4 h-4 text-gray-500" />
+                Tu carro <span className="font-normal text-gray-500">(opcional)</span>
+              </label>
+              <div className="grid grid-cols-2 gap-2">
+                <select
+                  name="marca"
+                  value={formData.marca}
+                  onChange={handleChange}
+                  aria-label="Marca"
+                  className="w-full px-3 py-3 border border-gray-200 bg-white focus:outline-none focus:border-blue-500 transition-colors rounded-lg text-base"
+                >
+                  <option value="">Marca</option>
+                  {MARCAS.map((m) => <option key={m} value={m}>{m}</option>)}
+                </select>
+                <input
+                  type="text"
+                  name="referencia"
+                  value={formData.referencia}
+                  onChange={handleChange}
+                  aria-label="Modelo y año"
+                  placeholder="Modelo y año"
+                  maxLength={60}
+                  className="w-full px-3 py-3 border border-gray-200 rounded-lg focus:outline-none focus:border-blue-500 transition-colors text-base"
+                />
+              </div>
+            </div>
             {/* Teléfono */}
             <div>
               <label className="flex items-center gap-2 text-sm font-semibold text-gray-900 mb-2">
@@ -116,11 +159,21 @@ createSolicitudServicio({ variables: {...formData, servicios:[formData.servicios
               </div>
             </div>
 
+            <label className="flex items-start gap-3 text-sm text-gray-700 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={autorizaSeguimiento}
+                onChange={(e) => setAutorizaSeguimiento(e.target.checked)}
+                className="w-5 h-5 mt-0.5 shrink-0 accent-blue-500"
+              />
+              <span>Autorizo a Quarks a escribirme por WhatsApp para saber cómo me fue con el taller.</span>
+            </label>
+
             {/* Info adicional */}
             <div className="bg-blue-50 border border-blue-100 rounded-lg p-4 mt-4">
               <p className="text-sm text-gray-700">
                 <strong className="text-gray-900">¿Por qué pedimos esto?</strong><br />
-                Con tus datos, el taller podrá identificarte mejor y darte un servicio más personalizado.
+                Así el taller sabe quién llama y qué necesita. Tus datos solo se comparten con este taller.
               </p>
             </div>
           </div>

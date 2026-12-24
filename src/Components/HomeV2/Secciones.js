@@ -4,8 +4,7 @@ import Link from "next/link";
 import { CalendarDays, ScanLine, Stethoscope, Package, Fuel, BookOpen, ChevronDown, Search, Clock, MessageCircle } from "lucide-react";
 import {
   SERVICIOS,
-  TALLERES,
-  LOCALIDADES,
+  localidadesDe,
   GUIAS,
   HERRAMIENTAS,
   FAQS,
@@ -15,10 +14,6 @@ import {
 
 const ICONOS = { calendar: CalendarDays, scan: ScanLine, stethoscope: Stethoscope, package: Package, fuel: Fuel, book: BookOpen };
 
-const CONTEO_SERVICIO = Object.fromEntries(
-  SERVICIOS.map((s) => [s.id, TALLERES.filter((t) => tallerTieneServicio(t, s.id)).length])
-);
-const CONTEO_LOCALIDAD = Object.fromEntries(LOCALIDADES.map((l) => [l, TALLERES.filter((t) => t.localidad === l).length]));
 
 function Encabezado({ id, titulo, texto, centrado = false }) {
   return (
@@ -32,7 +27,8 @@ function Encabezado({ id, titulo, texto, centrado = false }) {
 }
 
 // ───────── Servicios (enlaces a las páginas de cada servicio: SEO interno) ─────────
-export function SeccionServicios() {
+export function SeccionServicios({ talleres = [] }) {
+  const CONTEO_SERVICIO = Object.fromEntries(SERVICIOS.map((s) => [s.id, talleres.filter((t) => tallerTieneServicio(t, s.id)).length]));
   return (
     <section id="servicios" aria-labelledby="t-servicios" className="bg-white scroll-mt-20">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-16 sm:py-20">
@@ -72,7 +68,9 @@ export function SeccionServicios() {
 }
 
 // ───────── Localidades (filtran la lista de arriba) ─────────
-export function SeccionLocalidades({ onElegir }) {
+export function SeccionLocalidades({ talleres = [], onElegir }) {
+  const LOCALIDADES = localidadesDe(talleres);
+  const CONTEO_LOCALIDAD = Object.fromEntries(LOCALIDADES.map((l) => [l, talleres.filter((t) => t.localidad === l).length]));
   return (
     <section aria-labelledby="t-localidades" className="bg-[#F5F8FF]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-14 sm:py-16 md:flex md:items-center md:justify-between gap-10">

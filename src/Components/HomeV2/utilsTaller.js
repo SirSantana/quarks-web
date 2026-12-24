@@ -67,6 +67,10 @@ export const textoBuscable = (t) =>
 const NOMBRES_LOCALIDAD = { Usaquen: "Usaquén", Engativa: "Engativá", Fontibon: "Fontibón" };
 export const nombreLocalidad = (l) => NOMBRES_LOCALIDAD[l] || l;
 
+// Localidades presentes en una lista de talleres, en orden alfabético
+export const localidadesDe = (lista = []) =>
+  [...new Set(lista.map((t) => t.localidad).filter(Boolean))].sort((a, b) => a.localeCompare(b, "es"));
+
 // ── Horarios (siempre en hora de Bogotá, sin importar la zona del visitante) ──
 export const DIAS = ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"];
 

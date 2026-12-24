@@ -3,7 +3,8 @@ import { client } from "@/client";
 import { GET_ONE_NEGOCIOVDOS } from "@/graphql/queries";
 import PerfilTaller from "@/src/Components/PerfilTaller/PerfilTaller";
 import FooterV2 from "@/src/Components/Footer/FooterV2";
-import { TALLERES, SITE_URL } from "@/src/Components/HomeV2/homeData";
+import { SITE_URL } from "@/src/Components/HomeV2/homeData";
+import { todosLosTalleres } from "@/src/lib/talleresTodos";
 import { descripcionSeo, jsonLdTaller, tipoTaller, serviciosConPagina } from "@/src/Components/PerfilTaller/perfilData";
 import { nombreLocalidad } from "@/src/Components/HomeV2/utilsTaller";
 
@@ -48,7 +49,7 @@ export default function PerfilTallerPage({ data, similares }) {
 }
 
 // Talleres parecidos: misma localidad y servicios en común (se calculan en el servidor)
-function buscarSimilares(data) {
+function buscarSimilares(data, TALLERES) {
   const grupos = serviciosConPagina(data).map((s) => s.id);
   const conPuntaje = TALLERES.filter((t) => t.userName !== data?.userName).map((t) => {
     const suyos = serviciosConPagina(t).map((s) => s.id);
@@ -100,7 +101,7 @@ export async function getStaticProps({ params }) {
 
     const negocio = data.getOneNegocioVDos;
     return {
-      props: { data: negocio, similares: buscarSimilares(negocio) },
+      props: { data: negocio, similares: buscarSimilares(negocio, await todosLosTalleres()) },
       // Antes el perfil se generaba una sola vez y no se actualizaba hasta el siguiente despliegue.
       // Ahora se regenera como máximo cada hora con los datos nuevos del taller.
       revalidate: 3600,

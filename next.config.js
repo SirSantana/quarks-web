@@ -37,6 +37,8 @@ const nextConfig = {
   async redirects() {
     return [
       { source: '/v2', destination: '/diagnostico', permanent: true },
+      // El prototipo de cotizar por taller pasa al flujo real con ese taller incluido
+      { source: '/:id/cotizar', destination: '/cotizar?taller=:id', permanent: false },
       // Artículos duplicados: cada uno queda en una sola dirección
       { source: '/article', destination: '/blog', permanent: true },
       { source: '/article/steinwinter-supercargo', destination: '/posts/steinwinter', permanent: true },

@@ -1,22 +1,25 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { X, Calendar, Clock, Car, Wrench, MessageSquare, Phone, Mail, MapPin, Building2 } from 'lucide-react';
 import { useMutation } from '@apollo/client';
 import { CREATE_SOLICITUD_SERVICIO } from '@/graphql/mutations';
 import { useRouter } from 'next/router';
 
 export default function ConfirmationModal({ isOpen, onClose, formData, taller, getDisplayDate }) {
-    const router = useRouter()
-  if (!isOpen) return null;
-    const [createSolicitudServicio, { loading, data, error }] = useMutation(CREATE_SOLICITUD_SERVICIO, {
+  const router = useRouter()
+  const [autorizaSeguimiento, setAutorizaSeguimiento] = useState(false);
+  // Los hooks van antes del return: si no, React falla al abrir y cerrar el modal
+  const [createSolicitudServicio, { loading, data, error }] = useMutation(CREATE_SOLICITUD_SERVICIO, {
     onCompleted: () => {
       setTimeout(() => {
         router.back()
       }, 4000);
     }
   })
+  if (!isOpen) return null;
   const handleConfirm = () => {
     // Construir mensaje de WhatsApp
-createSolicitudServicio({ variables: {...formData, servicios:[formData.servicios], almacen: taller.id, indicativo:formData?.indicativo ?formData.indicativo:'+57', } })
+    const descripcion = `${(formData.descripcion || '').trim()} [Seguimiento de Quarks: ${autorizaSeguimiento ? 'autorizado' : 'no autorizado'}]`.trim();
+    createSolicitudServicio({ variables: {...formData, descripcion, servicios:[formData.servicios], almacen: taller.id, indicativo:formData?.indicativo ?formData.indicativo:'+57', } })
 
     const mensaje = `¡Hola! Me gustaría agendar una cita en ${taller.nombre}
 
@@ -25,7 +28,7 @@ createSolicitudServicio({ variables: {...formData, servicios:[formData.servicios
 🚗 *Vehículo:* ${formData.marca} ${formData.referencia}
 🔧 *Servicio:* ${formData.servicios}
 📝 *Descripción:* ${formData.descripcion}
-📞 *Celular:* +${formData.indicativo} ${formData.celular}
+📞 *Celular:* ${formData.indicativo} ${formData.celular}
 
 
 ¿Tienen disponibilidad para esta fecha?`;
@@ -165,6 +168,16 @@ createSolicitudServicio({ variables: {...formData, servicios:[formData.servicios
               El taller revisará tu solicitud y te confirmará la disponibilidad.
             </p>
           </div>
+
+          <label className="flex items-start gap-3 text-sm text-gray-700 cursor-pointer mb-6">
+            <input
+              type="checkbox"
+              checked={autorizaSeguimiento}
+              onChange={(e) => setAutorizaSeguimiento(e.target.checked)}
+              className="w-5 h-5 mt-0.5 shrink-0 accent-[#407BFF]"
+            />
+            <span>Autorizo a Quarks a escribirme por WhatsApp para saber cómo me fue con el taller.</span>
+          </label>
 
           {/* Botones */}
           <div className="flex flex-col-reverse sm:flex-row gap-3">
