@@ -40,6 +40,8 @@ async function buscar(tipo) {
       const { data } = await client.query({ query: GET_TALLERES_SERVICIO_COMPLETO, variables: { tipo }, fetchPolicy: "network-only" });
       return data?.getNegociosVDosByServicio || [];
     } catch (e) {
+      // Solo si la API rechaza los campos extra; una caída o un límite de peticiones no cuenta
+      if (!/Cannot query field/i.test(e?.message || "")) throw e;
       consultaCompletaFalla = true;
       console.warn("Consulta completa de talleres no disponible; se usa la básica.", e?.message);
     }
@@ -71,15 +73,19 @@ const tarjeta = (t) => ({
 
 // Varias búsquedas por servicio (con y sin tilde), unidas sin repetir.
 // `servicio` necesita: busquedas y claves (ver SERVICIOS_PAGINA).
-export async function talleresDeServicio(servicio) {
-  let encontrados = [];
-  try {
-    const listas = await Promise.all((servicio.busquedas || []).map((b) => buscar(b)));
-    const porId = new Map();
-    listas.flat().forEach((t) => t?.userName && !porId.has(t.id || t.userName) && porId.set(t.id || t.userName, t));
-    encontrados = [...porId.values()];
-  } catch (error) {
-    console.error("Error cargando talleres del servicio:", error);
+export async function talleresDeServicio(servicio, { lanzarSiFalla = false } = {}) {
+  const resultados = await Promise.allSettled((servicio.busquedas || []).map((b) => buscar(b)));
+  const fallidas = resultados.filter((r) => r.status === "rejected");
+  if (fallidas.length) console.error("Error cargando talleres del servicio:", fallidas[0].reason?.message || fallidas[0].reason);
+  // Si fallaron todas las búsquedas, la API no respondió: mejor conservar la versión anterior de la página
+  if (lanzarSiFalla && resultados.length && fallidas.length === resultados.length) {
+    throw new Error("La API no respondió al buscar talleres del servicio");
   }
+  const porId = new Map();
+  resultados
+    .filter((r) => r.status === "fulfilled")
+    .flatMap((r) => r.value)
+    .forEach((t) => t?.userName && !porId.has(t.id || t.userName) && porId.set(t.id || t.userName, t));
+  const encontrados = [...porId.values()];
   return encontrados.filter((t) => ofreceServicio(t, servicio)).map(tarjeta);
 }

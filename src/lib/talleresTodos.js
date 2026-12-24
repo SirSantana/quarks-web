@@ -76,6 +76,10 @@ export const talleresDeRespaldo = () => talleresJson.talleres.map(normalizar).fi
 // Caché corta en memoria para no consultar la API en cada petición del mismo servidor
 let cache = { hasta: 0, lista: null };
 
+// Sin consultar la API: la última lista leída en este servidor o, si no hay, talleres.json.
+// La usa el perfil para "talleres similares", así cada perfil hace una sola consulta a la API.
+export const talleresEnCache = () => cache.lista || talleresDeRespaldo();
+
 export async function todosLosTalleres() {
   if (cache.lista && Date.now() < cache.hasta) return cache.lista;
   try {

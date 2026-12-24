@@ -117,7 +117,7 @@ export async function getStaticProps({ params }) {
   const ciudad = nombreCiudad(ciudadSlug);
 
   // Talleres de la API que ofrecen el servicio (ver src/lib/talleresServicio.js)
-  const talleres = await talleresDeServicio(servicio);
+  const talleres = await talleresDeServicio(servicio, { lanzarSiFalla: true });
 
   // Un servicio que no existe y no tiene talleres: 404 en vez de una página vacía
   if (!conocido && talleres.length === 0) return { notFound: true, revalidate: 3600 };

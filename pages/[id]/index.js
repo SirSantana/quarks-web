@@ -4,7 +4,7 @@ import { GET_ONE_NEGOCIOVDOS } from "@/graphql/queries";
 import PerfilTaller from "@/src/Components/PerfilTaller/PerfilTaller";
 import FooterV2 from "@/src/Components/Footer/FooterV2";
 import { SITE_URL } from "@/src/Components/HomeV2/homeData";
-import { todosLosTalleres } from "@/src/lib/talleresTodos";
+import { talleresEnCache } from "@/src/lib/talleresTodos";
 import { descripcionSeo, jsonLdTaller, tipoTaller, serviciosConPagina } from "@/src/Components/PerfilTaller/perfilData";
 import { nombreLocalidad } from "@/src/Components/HomeV2/utilsTaller";
 
@@ -101,13 +101,15 @@ export async function getStaticProps({ params }) {
 
     const negocio = data.getOneNegocioVDos;
     return {
-      props: { data: negocio, similares: buscarSimilares(negocio, await todosLosTalleres()) },
+      props: { data: negocio, similares: buscarSimilares(negocio, talleresEnCache()) },
       // Antes el perfil se generaba una sola vez y no se actualizaba hasta el siguiente despliegue.
       // Ahora se regenera como máximo cada hora con los datos nuevos del taller.
       revalidate: 3600,
     };
   } catch (error) {
-    console.error("Error en getStaticProps del perfil:", error);
-    return { notFound: true, revalidate: 60 };
+    // Si la API falla (caída, límite de peticiones, etc.) no se marca el perfil como inexistente:
+    // al lanzar el error, Vercel sigue mostrando la última versión buena de la página.
+    console.error("Error en getStaticProps del perfil:", error?.message || error);
+    throw error;
   }
 }
