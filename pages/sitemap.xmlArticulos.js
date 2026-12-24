@@ -14,8 +14,14 @@ import {
 // Historias (/posts, carpeta postsmd) y guías (/blog, carpeta posts), con su versión en el otro idioma.
 // next.config.js incluye esas carpetas en el servidor (outputFileTracingIncludes).
 
+// Rutas escritas completas: así Vercel empaqueta solo estas dos carpetas y no todo el proyecto
+const CARPETAS = {
+  postsmd: path.join(process.cwd(), "postsmd"),
+  posts: path.join(process.cwd(), "posts"),
+};
+
 function leerCarpeta(carpeta) {
-  const dir = path.join(process.cwd(), carpeta);
+  const dir = CARPETAS[carpeta];
   return fs
     .readdirSync(dir)
     .filter((f) => f.endsWith(".md"))

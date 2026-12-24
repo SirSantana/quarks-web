@@ -6,6 +6,10 @@ const nextConfig = {
   outputFileTracingIncludes: {
     '/sitemap.xmlArticulos': ['./postsmd/**/*', './posts/**/*'],
   },
+  // La caché de compilación nunca debe ir dentro de las funciones (Vercel limita su tamaño a 250 MB)
+  outputFileTracingExcludes: {
+    '*': ['.next/cache/**/*'],
+  },
   eslint: {
     ignoreDuringBuilds: true,
   },
