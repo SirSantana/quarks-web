@@ -48,6 +48,8 @@ export default function Layout({
   picoyplacaStructured,
   negocio = false,
   repuestos = [],
+  lang = "es",
+  alternates = [],
 }) {
   const marcadoEstructurado = generarMarcadoEstructurado(productoMarcado);
   const jsonLd = {
@@ -78,25 +80,27 @@ export default function Layout({
           <meta name="keywords" content={"Mundo automotriz"} />
         )}
 
-        <meta name="language" content="spanish" />
+        <meta name="language" content={lang === "en" ? "english" : "spanish"} />
 
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:site" content="@quarks-automotriz" />
         <meta name="twitter:creator" content="@quarks-automotriz" />
         <meta name="twitter:title" content={title} />
         <meta name="twitter:image" content={image} />
-        <meta name="url" content={`https://www.quarks.com.co${url}`} />
-        <meta property="url" content={`https://www.quarks.com.co${url}`} />
+        {url && <meta name="url" content={`https://www.quarks.com.co${url}`} />}
+        {url && <meta property="url" content={`https://www.quarks.com.co${url}`} />}
 
         <meta property="twitter:description" content={description} />
         <meta property="og:title" content={title} key="title" />
         <meta property="og:image" content={image} />
         <meta property="og:image:url" content={image} />
         <meta property="og:description" content={description} />
-        <meta property="og:url" content={`https://www.quarks.com.co${url}`} />
+        {url && <meta property="og:url" content={`https://www.quarks.com.co${url}`} />}
         {type && <meta property="og:type" content={type} />}
-        <meta property="og:locale" content="es_CO" />
-        <meta property="og:locale:alternate" content="es_CO" />
+        <meta property="og:locale" content={lang === "en" ? "en_US" : "es_CO"} />
+        {alternates.some((a) => a.hreflang !== lang && a.hreflang !== "x-default") && (
+          <meta property="og:locale:alternate" content={lang === "en" ? "es_CO" : "en_US"} />
+        )}
         <meta property="og:site_name" content="Quarks" />
         <meta property="og:image:width" content="1200" />
         <meta property="og:image:height" content="630" />
@@ -141,7 +145,11 @@ export default function Layout({
           />
         )}
         <link rel="icon" href="/favicon.png" />
-        <link rel="canonical" href={`https://www.quarks.com.co${url}`} />
+        {/* Sin url no hay canonical: antes salía "https://www.quarks.com.coundefined" */}
+        {url && <link rel="canonical" href={`https://www.quarks.com.co${url}`} />}
+        {alternates.map((a) => (
+          <link key={a.hreflang} rel="alternate" hrefLang={a.hreflang} href={a.href} />
+        ))}
         {process.env.NODE_ENV === "production" && ads && (
           <>
             <link

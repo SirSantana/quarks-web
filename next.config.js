@@ -2,6 +2,10 @@
 const nextConfig = {
   reactStrictMode: true,
   pageExtensions: ['js', 'jsx', 'ts', 'tsx'], // Elimina 'mdx' de las extensiones
+  // El sitemap de artículos lee estas carpetas en el servidor
+  outputFileTracingIncludes: {
+    '/sitemap.xmlArticulos': ['./postsmd/**/*', './posts/**/*'],
+  },
   eslint: {
     ignoreDuringBuilds: true,
   },
@@ -33,6 +37,12 @@ const nextConfig = {
   async redirects() {
     return [
       { source: '/v2', destination: '/diagnostico', permanent: true },
+      // Artículos duplicados: cada uno queda en una sola dirección
+      { source: '/article', destination: '/blog', permanent: true },
+      { source: '/article/steinwinter-supercargo', destination: '/posts/steinwinter', permanent: true },
+      { source: '/article/lotus-56b', destination: '/posts/lotus-56b', permanent: true },
+      // Las guías de /article/... son las mismas de /blog/... (Firebird III solo existe en /article)
+      { source: '/article/:slug((?!firebird3-1958$).+)', destination: '/blog/:slug', permanent: true },
     ];
   },
   async headers() {

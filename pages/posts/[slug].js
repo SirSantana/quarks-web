@@ -2,6 +2,7 @@ import fs from "fs";
 import path from "path";
 import matter from "gray-matter";
 import ArticlePage from "@/src/Components/ArticlePage";
+import { idiomaDe, parDe, alternatesDe, PARES_POSTS } from "@/src/lib/idiomaArticulos";
 
 // Carpeta donde viven los .md
 const ARTICLES_DIR = path.join(process.cwd(), "postsmd");
@@ -21,53 +22,62 @@ export async function getStaticProps({ params }) {
   const raw = fs.readFileSync(filePath, "utf-8");
   const { data: frontmatter, content } = matter(raw);
 
-  // ── Artículos relacionados ──────────────────────────────────────────────────
-  const allFiles = fs
+  const slugs = fs
     .readdirSync(ARTICLES_DIR)
-    .filter((f) => f.endsWith(".md") && f !== `${params.slug}.md`);
+    .filter((f) => f.endsWith(".md"))
+    .map((f) => f.replace(".md", ""));
 
-  const allArticles = allFiles.map((f) => {
-    const raw = fs.readFileSync(path.join(ARTICLES_DIR, f), "utf-8");
-    const { data } = matter(raw);
-    return {
-      slug: f.replace(".md", ""),
-      title: data.title || "",
-      subtitle: data.subtitle || "",
-      badge: data.badge || null,
-      readTime: data.readTime || null,
-      publishDate: data.publishDate || null,
-      image: data.image || null,
-      imageAlt: data.imageAlt || null,
-    };
-  });
+  const lang = idiomaDe(params.slug, frontmatter);
+  const par = parDe(params.slug, lang, slugs, PARES_POSTS);
 
-  // Prioridad: mismo badge → misma categoría → el resto. Toma 3 máximo.
+  // ── Artículos relacionados ──────────────────────────────────────────────────
+  const allArticles = slugs
+    .filter((s) => s !== params.slug && s !== par)
+    .map((slug) => {
+      const { data } = matter(fs.readFileSync(path.join(ARTICLES_DIR, `${slug}.md`), "utf-8"));
+      return {
+        slug,
+        lang: idiomaDe(slug, data),
+        title: data.title || "",
+        subtitle: data.subtitle || "",
+        badge: data.badge || null,
+        readTime: data.readTime || null,
+        publishDate: data.publishDate || null,
+        image: data.image || null,
+        imageAlt: data.imageAlt || null,
+      };
+    });
+
+  // Prioridad: mismo idioma, luego mismo badge. Toma 3 máximo.
   const currentBadge = (frontmatter.badge || "").toLowerCase();
-
-  const scored = allArticles
-    .map((a) => ({
-      ...a,
-      score: (a.badge || "").toLowerCase() === currentBadge ? 2 : 1,
-    }))
+  const relatedArticles = allArticles
+    .filter((a) => a.lang === lang)
+    .map((a) => ({ ...a, score: (a.badge || "").toLowerCase() === currentBadge ? 2 : 1 }))
     .sort((a, b) => b.score - a.score)
     .slice(0, 3)
-    .map(({ score, ...rest }) => rest); // quitar el campo score del prop final
+    .map(({ score, lang: _l, ...rest }) => rest);
 
   return {
     props: {
       frontmatter,
       content,
-      relatedArticles: scored,
+      relatedArticles,
+      lang,
+      url: `/posts/${params.slug}`,
+      alternates: alternatesDe("/posts", params.slug, lang, par),
     },
   };
 }
 
-export default function ArticuloPage({ frontmatter, content, relatedArticles }) {
+export default function ArticuloPage({ frontmatter, content, relatedArticles, lang, url, alternates }) {
   return (
     <ArticlePage
       frontmatter={frontmatter}
       content={content}
       relatedArticles={relatedArticles}
+      lang={lang}
+      url={url}
+      alternates={alternates}
     />
   );
 }

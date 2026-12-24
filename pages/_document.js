@@ -2,9 +2,11 @@ import { Html, Head, Main, NextScript } from 'next/document';
 
 const GA_ID = process.env.GOOGLE_ANALYTICS;
 
-export default function Document() {
+export default function Document(props) {
+  // Las páginas en inglés (artículos, por ahora) mandan lang: "en" en sus props
+  const lang = props.__NEXT_DATA__?.props?.pageProps?.lang === "en" ? "en" : "es";
   return (
-    <Html lang="es">
+    <Html lang={lang}>
       <Head>
         {/* Fuente Poppins: una sola carga (antes se descargaba dos veces) */}
         <link rel="preconnect" href="https://fonts.googleapis.com" />

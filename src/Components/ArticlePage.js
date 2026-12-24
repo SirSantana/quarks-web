@@ -6,8 +6,110 @@ import Link from "next/link";
 import ReactMarkdown from "react-markdown";
 import Layout from "@/src/Components/Layout";
 
+// ─── Textos según el idioma del artículo ─────────────────────────────────────
+const TEXTOS = {
+  es: {
+    talleres: "Talleres",
+    repuestos: "Repuestos",
+    diagnostico: "Diagnóstico",
+    historias: "Historias",
+    lectura: "min de lectura",
+    publicado: "Publicado el",
+    autor: "Quarks · Llanta Pinchada TV",
+    cronologia: "Cronología",
+    ficha: "Ficha técnica",
+    seguir: "Seguir leyendo",
+    interesar: "También te puede interesar",
+    verTodos: "Ver todos",
+    verTodosArticulos: "Ver todos los artículos",
+    compartir: "Compartir",
+    videoEtiqueta: "Video",
+    videoTitulo: "Míralo en video",
+    verTiktok: "Ver en TikTok",
+    vertical: "Disponible en nuestra comunidad vertical",
+    viral: "Contenido viral",
+    vidaReal: "¿Cómo se ve en la vida real?",
+    canalTitulo: "¿Te gustan estas historias?",
+    canalTexto: "En Llanta Pinchada TV contamos una nueva en video cada semana.",
+    canalBoton: "Ver el canal",
+    canal: "https://www.youtube.com/@LlantaPinchadaTV?sub_confirmation=1",
+    historiasUrl: "/posts",
+  },
+  en: {
+    talleres: "Workshops",
+    repuestos: "Parts",
+    diagnostico: "Diagnosis",
+    historias: "Stories",
+    lectura: "min read",
+    publicado: "Published",
+    autor: "Quarks · Flat Tire TV",
+    cronologia: "Timeline",
+    ficha: "Specs",
+    seguir: "Keep reading",
+    interesar: "You might also like",
+    verTodos: "See all",
+    verTodosArticulos: "See all stories",
+    compartir: "Share",
+    videoEtiqueta: "Video",
+    videoTitulo: "Watch the video",
+    verTiktok: "Watch on TikTok",
+    vertical: "Available on our short-video channels",
+    viral: "Viral content",
+    vidaReal: "What does it look like in real life?",
+    canalTitulo: "Enjoying these stories?",
+    canalTexto: "On Flat Tire TV we tell a new one on video every week.",
+    canalBoton: "Watch the channel",
+    canal: "https://www.youtube.com/@FlatTire-TV?sub_confirmation=1",
+    historiasUrl: "/posts#english",
+  },
+};
+
+// Devuelve el id de un enlace de YouTube, o null
+function idYoutube(url) {
+  const m = String(url).match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|shorts\/|embed\/))([\w-]{11})/);
+  return m ? m[1] : null;
+}
+
+// Reproductor que solo carga YouTube al hacer clic (no hace lenta la página)
+function VideoYoutube({ id, titulo, miniatura }) {
+  const [activo, setActivo] = useState(false);
+  return (
+    <div className="relative w-full aspect-video rounded-3xl overflow-hidden shadow-xl bg-black">
+      {activo ? (
+        <iframe
+          src={`https://www.youtube-nocookie.com/embed/${id}?autoplay=1`}
+          title={titulo}
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+          allowFullScreen
+          className="absolute inset-0 w-full h-full"
+        />
+      ) : (
+        <button
+          type="button"
+          onClick={() => setActivo(true)}
+          className="absolute inset-0 w-full h-full group"
+          aria-label={titulo}
+        >
+          <img
+            src={miniatura || `https://i.ytimg.com/vi/${id}/hqdefault.jpg`}
+            alt=""
+            loading="lazy"
+            className="absolute inset-0 w-full h-full object-cover opacity-90 group-hover:opacity-100 transition-opacity"
+          />
+          <span className="absolute inset-0 grid place-items-center">
+            <span className="w-20 h-14 rounded-2xl bg-red-600 grid place-items-center shadow-lg group-hover:scale-105 transition-transform">
+              <span className="text-white text-2xl ml-1">▶</span>
+            </span>
+          </span>
+        </button>
+      )}
+    </div>
+  );
+}
+
 // ─── Markdown renderers ───────────────────────────────────────────────────────
-const mdComponents = {
+function crearMdComponents(t) {
+  return {
   h2: ({ children }) => (
     <h2 className="text-3xl font-bold text-zinc-900 tracking-tight leading-tight ">
       {children}
@@ -144,18 +246,36 @@ const mdComponents = {
     if (lang === "tiktok") {
       const lines = String(children).trim().split("\n");
       const url = lines[0]?.trim() || "#";
-      const handle = lines[1]?.trim() || "@TruckLore";
+      const handle = lines[1]?.trim() || "@LlantaPinchadaTV";
       const caption = lines[2]?.trim() || "";
       const thumbnail = lines[3]?.trim() || "";
+
+      // Si el bloque trae un video de YouTube, se ve aquí mismo en vez de mandar a otra página
+      const youtube = idYoutube(url);
+      const textoVideo = caption.replace(/#[\p{L}\p{N}_]+/gu, "").trim();
+      if (youtube) {
+        return (
+          <section className="my-16 space-y-6 text-inherit whitespace-normal">
+            <div className="text-center">
+              <span className="block text-[11px] font-black tracking-[0.3em] uppercase text-orange-600 mb-2">
+                {t.videoEtiqueta}
+              </span>
+              <h2 className="text-3xl md:text-4xl font-bold text-zinc-900">{t.videoTitulo}</h2>
+            </div>
+            <VideoYoutube id={youtube} titulo={textoVideo || t.videoTitulo} />
+            {textoVideo && <p className="text-sm text-zinc-500 text-center break-words">{textoVideo}</p>}
+          </section>
+        );
+      }
 
       return (
         <section className="space-y-8 flex flex-col items-center my-16 text-inherit">
           <div className="w-full text-center">
             <span className="block text-[11px] font-black tracking-[0.3em] uppercase text-orange-600 mb-2">
-              Contenido Viral
+              {t.viral}
             </span>
             <h2 className="text-3xl md:text-4xl font-bold text-zinc-900 ">
-              ¿Cómo se ve en la <br className="md:hidden" />vida real?
+              {t.vidaReal}
             </h2>
           </div>
 
@@ -185,7 +305,7 @@ const mdComponents = {
                 <div className="absolute inset-0 rounded-full border-2 border-[#ff0050] animate-ping opacity-40 [animation-delay:0.5s]" />
               </div>
               <span className="mt-6 px-4 py-2 bg-white/10 backdrop-blur-md border border-white/20 rounded-full text-white text-xs font-bold tracking-widest uppercase group-hover:bg-orange-600 transition-colors">
-                Ver en TikTok
+                {t.verTiktok}
               </span>
             </a>
 
@@ -217,7 +337,7 @@ const mdComponents = {
 
           <div className="text-center space-y-3">
             <p className="text-xs text-zinc-400 font-medium uppercase tracking-widest">
-              Disponible en nuestra comunidad vertical
+              {t.vertical}
             </p>
             <div className="flex justify-center gap-4">
               <div className="h-1 w-12 bg-zinc-200 rounded-full" />
@@ -235,7 +355,8 @@ const mdComponents = {
       </pre>
     );
   },
-};
+  };
+}
 
 // ─── Stats grid ───────────────────────────────────────────────────────────────
 function StatsGrid({ stats }) {
@@ -260,12 +381,12 @@ function StatsGrid({ stats }) {
 }
 
 // ─── Timeline ─────────────────────────────────────────────────────────────────
-function Timeline({ items }) {
+function Timeline({ items, t }) {
   if (!items?.length) return null;
   return (
     <div className="bg-white border border-zinc-200 rounded-2xl p-6 shadow-sm">
       <h3 className="text-xs font-black tracking-widest uppercase text-zinc-400 mb-6">
-        Cronología
+        {t.cronologia}
       </h3>
       <div className="space-y-6">
         {items.map(({ year, text }) => (
@@ -286,13 +407,13 @@ function Timeline({ items }) {
 }
 
 // ─── Specs ────────────────────────────────────────────────────────────────────
-function Specs({ items }) {
+function Specs({ items, t }) {
   if (!items?.length) return null;
 
   return (
     <div className="bg-zinc-100/50 rounded-2xl p-6">
       <h3 className="text-xs font-black tracking-widest uppercase text-zinc-400 mb-5">
-        Ficha técnica
+        {t.ficha}
       </h3>
 
       <div className="space-y-4">
@@ -315,7 +436,7 @@ function Specs({ items }) {
   );
 }
 // ─── Related Articles ─────────────────────────────────────────────────────────
-function RelatedArticles({ articles }) {
+function RelatedArticles({ articles, t }) {
   if (!articles?.length) return null;
 
   return (
@@ -324,17 +445,17 @@ function RelatedArticles({ articles }) {
       <div className="flex items-center justify-between mb-12">
         <div>
           <span className="block text-[11px] font-black tracking-[0.3em] uppercase text-orange-600 mb-2">
-            Seguir leyendo
+            {t.seguir}
           </span>
           <h2 className="text-3xl md:text-4xl font-extrabold text-zinc-900 tracking-tight">
-            También te puede interesar
+            {t.interesar}
           </h2>
         </div>
         <Link
-          href="/posts"
+          href={t.historiasUrl}
           className="hidden sm:flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-zinc-400 hover:text-zinc-900 transition-colors group"
         >
-          Ver todos
+          {t.verTodos}
           <span className="inline-block transition-transform group-hover:translate-x-1">
             →
           </span>
@@ -351,10 +472,10 @@ function RelatedArticles({ articles }) {
       {/* Mobile "ver todos" */}
       <div className="flex justify-center mt-10 sm:hidden">
         <Link
-          href="/posts"
+          href={t.historiasUrl}
           className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-zinc-500 hover:text-zinc-900 transition-colors border border-zinc-200 rounded-full px-6 py-3"
         >
-          Ver todos los artículos →
+          {t.verTodosArticulos} →
         </Link>
       </div>
     </section>
@@ -429,7 +550,7 @@ function RelatedCard({ article, featured }) {
         {/* CTA row */}
         <div className="flex items-center justify-between mt-2 pt-4 border-t border-zinc-100">
           <span className="text-xs font-bold text-zinc-400 uppercase tracking-widest">
-            TruckLore Editorial
+            Quarks
           </span>
           <span className="w-8 h-8 rounded-full border border-zinc-200 flex items-center justify-center text-zinc-400 group-hover:bg-orange-600 group-hover:border-orange-600 group-hover:text-white transition-all duration-200 text-xs">
             →
@@ -441,8 +562,18 @@ function RelatedCard({ article, featured }) {
 }
 
 // ─── Main ─────────────────────────────────────────────────────────────────────
-export default function ArticlePage({ frontmatter, content, relatedArticles = [] }) {
+export default function ArticlePage({
+  frontmatter,
+  content,
+  relatedArticles = [],
+  lang = "es",
+  url,
+  alternates = [],
+}) {
   const [scrolled, setScrolled] = useState(false);
+  const t = TEXTOS[lang] || TEXTOS.es;
+  const mdComponents = crearMdComponents(t);
+  const enlaceCompleto = url ? `https://www.quarks.com.co${url}` : "";
 
   useEffect(() => {
     const fn = () => setScrolled(window.scrollY > 40);
@@ -463,7 +594,6 @@ export default function ArticlePage({ frontmatter, content, relatedArticles = []
     stats,
     timeline,
     specs,
-    newsletter,
   } = frontmatter;
 
   return (
@@ -471,7 +601,10 @@ export default function ArticlePage({ frontmatter, content, relatedArticles = []
       title={title}
       image={image}
       description={subtitle}
-      footer={false}
+      url={url}
+      lang={lang}
+      alternates={alternates}
+      type="article"
       visibleNavbar={false}
       icon={image}
     >
@@ -485,16 +618,22 @@ export default function ArticlePage({ frontmatter, content, relatedArticles = []
           }`}
         >
           <div className="max-w-5xl mx-auto px-6 h-16 flex items-center justify-between">
-            <span className="text-base font-bold tracking-tight">
-              Truck<span className="text-orange-600">Lore</span>
-            </span>
-            <div className="flex items-center gap-6 text-sm text-zinc-500">
-              <a
-                href="/posts"
-                className="hover:text-zinc-900 transition-colors hidden sm:block font-medium"
-              >
-                Artículos
-              </a>
+            <Link href="/" className="text-lg font-extrabold tracking-tight text-[#2F6BFF]">
+              Quarks
+            </Link>
+            <div className="flex items-center gap-5 text-sm text-zinc-600 font-medium">
+              <Link href="/" className="hover:text-zinc-900 transition-colors hidden sm:block">
+                {t.talleres}
+              </Link>
+              <Link href="/repuestos" className="hover:text-zinc-900 transition-colors hidden sm:block">
+                {t.repuestos}
+              </Link>
+              <Link href="/diagnostico" className="hover:text-zinc-900 transition-colors hidden md:block">
+                {t.diagnostico}
+              </Link>
+              <Link href={t.historiasUrl} className="hover:text-zinc-900 transition-colors">
+                {t.historias}
+              </Link>
             </div>
           </div>
         </nav>
@@ -530,7 +669,7 @@ export default function ArticlePage({ frontmatter, content, relatedArticles = []
             )}
             {readTime && (
               <span className="text-xs font-medium text-zinc-400">
-                {readTime} min de lectura
+                {readTime} {t.lectura}
               </span>
             )}
           </div>
@@ -548,14 +687,14 @@ export default function ArticlePage({ frontmatter, content, relatedArticles = []
           <div className="flex items-center gap-4 text-sm text-zinc-400 border-t border-zinc-200 pt-8">
             <div className="w-10 h-10 rounded-full bg-zinc-200 overflow-hidden shrink-0 border-2 border-white shadow-sm">
               <div className="w-full h-full bg-orange-100 flex items-center justify-center text-orange-600 font-bold">
-                TL
+                Q
               </div>
             </div>
             <div className="flex flex-col">
               <span className="text-zinc-900 font-bold">
-                TruckLore Editorial
+                {t.autor}
               </span>
-              {publishDate && <span>Publicado el {publishDate}</span>}
+              {publishDate && <span>{t.publicado} {publishDate}</span>}
             </div>
           </div>
         </header>
@@ -576,86 +715,58 @@ export default function ArticlePage({ frontmatter, content, relatedArticles = []
 
               <div className="h-px bg-zinc-200" />
 
-              <footer className="flex flex-col sm:flex-row items-center justify-between gap-6 pt-4">
-                <div className="flex gap-3">
-                  {["Twitter", "LinkedIn", "Facebook"].map((platform) => (
-                    <button
-                      key={platform}
-                      className="w-10 h-10 rounded-full border border-zinc-200 flex items-center justify-center hover:bg-zinc-100 transition-colors cursor-pointer"
+              {enlaceCompleto && (
+                <div className="flex flex-wrap items-center gap-3 pt-4">
+                  <span className="text-xs font-bold uppercase tracking-widest text-zinc-400 mr-2">
+                    {t.compartir}
+                  </span>
+                  {[
+                    { nombre: "WhatsApp", href: `https://wa.me/?text=${encodeURIComponent(`${title} ${enlaceCompleto}`)}` },
+                    { nombre: "Facebook", href: `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(enlaceCompleto)}` },
+                    { nombre: "X", href: `https://twitter.com/intent/tweet?url=${encodeURIComponent(enlaceCompleto)}&text=${encodeURIComponent(title)}` },
+                  ].map((red) => (
+                    <a
+                      key={red.nombre}
+                      href={red.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-sm font-semibold text-zinc-700 border border-zinc-200 rounded-full px-4 py-2 hover:bg-zinc-100 transition-colors"
                     >
-                      <span className="sr-only">{platform}</span>
-                      <div className="w-4 h-4 bg-zinc-400 rounded-sm" />
-                    </button>
+                      {red.nombre}
+                    </a>
                   ))}
                 </div>
-                <button className="flex items-center gap-2 text-sm font-bold text-zinc-900 border-2 border-zinc-900 rounded-full px-8 py-3 hover:bg-zinc-900 hover:text-white transition-all cursor-pointer">
-                  Guardar lectura para después
-                </button>
-              </footer>
+              )}
             </article>
 
             {/* SIDEBAR */}
             <aside className="lg:sticky lg:top-24 space-y-8">
-              <Timeline items={timeline} />
-              <Specs items={specs} />
+              <Timeline items={timeline} t={t} />
+              <Specs items={specs} t={t} />
 
-              {newsletter !== false && (
-                <div className="bg-orange-600 rounded-2xl p-6 text-white shadow-lg shadow-orange-200">
-                  <h3 className="text-lg font-bold mb-2 leading-tight">
-                    {newsletter?.title || "¿Ingeniería olvidada?"}
-                  </h3>
-                  <p className="text-sm opacity-90 mb-6 leading-relaxed">
-                    {newsletter?.body ||
-                      "Recibe cada domingo una historia sobre máquinas que el tiempo dejó atrás."}
-                  </p>
-                  <form className="space-y-3">
-                    <input
-                      type="email"
-                      placeholder="Tu email..."
-                      className="w-full bg-white/10 border border-white/20 rounded-xl px-4 py-2 text-sm placeholder:text-white/60 outline-none focus:bg-white/20 transition-all"
-                    />
-                    <button className="w-full bg-white text-orange-600 font-bold py-3 rounded-xl text-xs uppercase tracking-widest hover:bg-zinc-100 transition-colors shadow-sm">
-                      Unirme a la lista
-                    </button>
-                  </form>
-                </div>
-              )}
+              {/* El formulario de correo no enviaba a ningún lado: ahora invita al canal de YouTube */}
+              <div className="bg-orange-600 rounded-2xl p-6 text-white shadow-lg shadow-orange-200">
+                <h3 className="text-lg font-bold mb-2 leading-tight">{t.canalTitulo}</h3>
+                <p className="text-sm opacity-90 mb-6 leading-relaxed">{t.canalTexto}</p>
+                <a
+                  href={t.canal}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="block w-full text-center bg-white text-orange-600 font-bold py-3 rounded-xl text-xs uppercase tracking-widest hover:bg-zinc-100 transition-colors shadow-sm"
+                >
+                  {t.canalBoton}
+                </a>
+              </div>
             </aside>
           </div>
 
           {/* ── RELATED ARTICLES ─────────────────────────────────────────── */}
           <div className="mt-24">
-            <RelatedArticles articles={relatedArticles} />
+            <RelatedArticles articles={relatedArticles} t={t} />
           </div>
         </div>
 
-        {/* FOOTER */}
-        <footer className="border-t border-zinc-200 bg-white py-12">
-          <div className="max-w-5xl mx-auto px-6 flex flex-col md:flex-row items-center justify-between gap-8">
-            <div className="flex flex-col items-center md:items-start gap-2">
-              <span className="text-xl font-black">
-                Truck<span className="text-orange-600">Lore</span>
-              </span>
-              <p className="text-xs text-zinc-400 uppercase tracking-widest">
-                Historias de metal y visión
-              </p>
-            </div>
-            <div className="flex gap-8 text-xs font-bold text-zinc-500 uppercase tracking-widest">
-              <a href="#" className="hover:text-orange-600 transition-colors">
-                Archivo
-              </a>
-              <a href="#" className="hover:text-orange-600 transition-colors">
-                Sobre nosotros
-              </a>
-              <a href="#" className="hover:text-orange-600 transition-colors">
-                Contacto
-              </a>
-            </div>
-            <p className="text-[10px] text-zinc-400 font-medium">
-              © 2026 · BOGOTÁ, COLOMBIA
-            </p>
-          </div>
-        </footer>
+        
       </div>
     </Layout>
   );

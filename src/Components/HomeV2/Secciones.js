@@ -174,9 +174,14 @@ export function SeccionGuias() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-16 sm:py-20">
         <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
           <Encabezado id="t-guias" titulo="Guías para entender tu carro" texto="Aprende a reconocer fallas comunes y llega al taller sabiendo qué preguntar." />
-          <Link href="/articulos" className="shrink-0 text-sm font-semibold text-[#2F6BFF] hover:underline">
-            Ver todos los artículos
-          </Link>
+          <div className="shrink-0 flex flex-wrap gap-x-5 gap-y-2 text-sm font-semibold">
+            <Link href="/blog" className="text-[#2F6BFF] hover:underline">
+              Ver todas las guías
+            </Link>
+            <Link href="/posts" className="text-[#2F6BFF] hover:underline">
+              Historias de carros y camiones
+            </Link>
+          </div>
         </div>
         <ul className="mt-10 grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
           {GUIAS.map((g) => (

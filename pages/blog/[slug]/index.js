@@ -2,27 +2,30 @@ import matter from "gray-matter";
 import path from "path";
 import fs from "fs";
 import MarkdownViewer from "@/src/Components/Blog/MarkdownVisualizer";
+import { idiomaDe, parDe, alternatesDe, PARES_BLOG } from "@/src/lib/idiomaArticulos";
+
+const POSTS_DIR = path.join(process.cwd(), "posts");
+
+function slugsGuias() {
+  return fs
+    .readdirSync(POSTS_DIR)
+    .filter((f) => f.endsWith(".md"))
+    .map((f) => f.replace(/\.md$/, ""));
+}
 
 export function getStaticPaths() {
-  const postsDirectory = path.join(process.cwd(), "posts");
-  const files = fs.readdirSync(postsDirectory);
-
-  const slugs = files.map((file) => file.replace(/\.md$/, ""));
-
   return {
-    paths: slugs.map((slug) => ({
-      params: { slug },
-    })),
+    paths: slugsGuias().map((slug) => ({ params: { slug } })),
     fallback: false,
   };
 }
 
 export function getStaticProps({ params }) {
-  const postsDirectory = path.join(process.cwd(), "posts");
-  const fullPath = path.join(postsDirectory, `${params.slug}.md`);
-  const fileContents = fs.readFileSync(fullPath, "utf8");
-
+  const fileContents = fs.readFileSync(path.join(POSTS_DIR, `${params.slug}.md`), "utf8");
   const { data, content } = matter(fileContents);
+
+  const lang = idiomaDe(params.slug, data);
+  const par = parDe(params.slug, lang, slugsGuias(), PARES_BLOG);
 
   return {
     props: {
@@ -31,10 +34,21 @@ export function getStaticProps({ params }) {
         meta: data,
         content,
       },
+      lang,
+      url: `/blog/${params.slug}`,
+      alternates: alternatesDe("/blog", params.slug, lang, par),
     },
   };
 }
 
-export default function BlogPostPage({ post }) {
-  return <MarkdownViewer content={post.content} meta={post.meta} />;
+export default function BlogPostPage({ post, lang, url, alternates }) {
+  return (
+    <MarkdownViewer
+      content={post.content}
+      meta={post.meta}
+      url={url}
+      lang={lang}
+      alternates={alternates}
+    />
+  );
 }

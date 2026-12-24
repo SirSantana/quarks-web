@@ -13,3 +13,4 @@ Sitemap: https://www.quarks.com.co/sitemap.xmlPicoyplaca
 Sitemap: https://www.quarks.com.co/sitemap.xmlRepuestos
 Sitemap: https://www.quarks.com.co/sitemap.xmlDiagnosticos
 Sitemap: https://www.quarks.com.co/sitemap.xmlObd
+Sitemap: https://www.quarks.com.co/sitemap.xmlArticulos

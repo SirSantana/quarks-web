@@ -9,6 +9,23 @@ import fs from "fs";
 import path from "path";
 import matter from "gray-matter";
 import Layout from "@/src/Components/Layout";
+import { idiomaDe } from "@/src/lib/idiomaArticulos";
+
+const MESES = {
+  enero: 1, febrero: 2, marzo: 3, abril: 4, mayo: 5, junio: 6, julio: 7, agosto: 8,
+  septiembre: 9, octubre: 10, noviembre: 11, diciembre: 12,
+  january: 1, february: 2, march: 3, april: 4, may: 5, june: 6, july: 7, august: 8,
+  september: 9, october: 10, november: 11, december: 12,
+};
+
+// "3 de mayo, 2026" o "May 3, 2026" → número para ordenar (los más nuevos primero)
+function fechaOrden(texto) {
+  const s = String(texto || "").toLowerCase();
+  const anio = Number((s.match(/(\d{4})/) || [])[1] || 0);
+  const mes = Object.entries(MESES).find(([m]) => s.includes(m))?.[1] || 0;
+  const dia = Number((s.match(/\b(\d{1,2})\b/) || [])[1] || 0);
+  return anio * 10000 + mes * 100 + dia;
+}
 
 const ARTICLES_DIR = path.join(process.cwd(), "postsmd");
 
@@ -21,6 +38,8 @@ export async function getStaticProps() {
     const { data } = matter(raw);
     return {
       slug,
+      lang: idiomaDe(slug, data),
+      orden: fechaOrden(data.publishDate),
       title: data.title || slug,
       subtitle: data.subtitle || "",
       badge: data.badge || null,
@@ -31,6 +50,7 @@ export async function getStaticProps() {
     };
   });
 
+  articles.sort((a, b) => b.orden - a.orden);
   return { props: { articles } };
 }
 
@@ -73,10 +93,10 @@ function FeaturedArticle({ article }) {
           )}
           <div className="flex items-center gap-3 mt-5">
             <div className="w-7 h-7 rounded-full bg-orange-100 flex items-center justify-center text-orange-600 font-bold text-[10px] shrink-0">
-              TL
+              Q
             </div>
             <span className="text-xs text-white/50 font-medium">
-              TruckLore Editorial{publishDate && <> · {publishDate}</>}
+              Quarks{publishDate && <> · {publishDate}</>}
             </span>
           </div>
         </div>
@@ -101,7 +121,7 @@ function FlatGridItem({ article }) {
           />
         ) : (
           <div className="absolute inset-0 flex items-center justify-center">
-            <span className="text-zinc-400 text-2xl font-black">TL</span>
+            <span className="text-zinc-400 text-2xl font-black">Q</span>
           </div>
         )}
         {badge && (
@@ -152,7 +172,7 @@ function FlatRowItem({ article, index }) {
             />
           ) : (
             <div className="absolute inset-0 flex items-center justify-center">
-              <span className="text-zinc-400 text-xs font-black">TL</span>
+              <span className="text-zinc-400 text-xs font-black">Q</span>
             </div>
           )}
         </div>
@@ -193,7 +213,10 @@ function SectionDivider({ label }) {
 }
 
 // ─── MAIN PAGE ────────────────────────────────────────────────────────────────
-export default function HomePage({ articles }) {
+export default function HomePage({ articles: todos }) {
+  // Las historias en español van arriba; las de inglés, en su propia sección al final
+  const articles = todos.filter((a) => a.lang !== "en");
+  const enIngles = todos.filter((a) => a.lang === "en");
   const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
@@ -208,9 +231,9 @@ export default function HomePage({ articles }) {
 
   return (
     <Layout
-      title="TruckLore — Historias de metal y visión"
-      description="Cada semana, una historia sobre ingeniería, camiones y las máquinas que el tiempo dejó atrás."
-      footer={false}
+      title="Historias de ingeniería: carros y camiones que cambiaron todo | Quarks"
+      description="Historias de carros, camiones y motores que se adelantaron a su época: cómo funcionaban, por qué fracasaron y qué dejaron. De Llanta Pinchada TV."
+      url="/posts"
       visibleNavbar={false}
     >
       <div className="min-h-screen bg-zinc-50 text-zinc-900 selection:bg-orange-100 selection:text-orange-900">
@@ -224,13 +247,14 @@ export default function HomePage({ articles }) {
           }`}
         >
           <div className="max-w-5xl mx-auto px-6 h-16 flex items-center justify-between">
-            <span className="text-base font-bold tracking-tight">
-              Truck<span className="text-orange-600">Lore</span>
-            </span>
-            <div className="flex items-center gap-6 text-sm text-zinc-500">
-              <a href="#" className="hover:text-zinc-900 transition-colors hidden sm:block font-medium">
-                Artículos
-              </a>
+            <Link href="/" className="text-lg font-extrabold tracking-tight text-[#2F6BFF]">
+              Quarks
+            </Link>
+            <div className="flex items-center gap-5 text-sm text-zinc-600 font-medium">
+              <Link href="/" className="hover:text-zinc-900 transition-colors hidden sm:block">Talleres</Link>
+              <Link href="/repuestos" className="hover:text-zinc-900 transition-colors hidden sm:block">Repuestos</Link>
+              <Link href="/diagnostico" className="hover:text-zinc-900 transition-colors hidden md:block">Diagnóstico</Link>
+              <a href="#english" className="hover:text-zinc-900 transition-colors">English</a>
             </div>
           </div>
         </nav>
@@ -295,36 +319,28 @@ export default function HomePage({ articles }) {
             </section>
           )}
 
+          {/* 4 — Historias en inglés */}
+          {enIngles.length > 0 && (
+            <section id="english" lang="en" className="scroll-mt-24">
+              <SectionDivider label="Stories in English" />
+              <div>
+                {enIngles.map((article, i) => (
+                  <FlatRowItem key={article.slug} article={article} index={i} />
+                ))}
+              </div>
+            </section>
+          )}
+
           {/* Estado vacío */}
           {articles.length === 0 && (
             <div className="text-center py-24">
-              <span className="text-6xl font-black text-zinc-100">TL</span>
+              <span className="text-6xl font-black text-zinc-100">Q</span>
               <p className="mt-4 text-zinc-400 text-sm">Aún no hay artículos publicados.</p>
             </div>
           )}
         </main>
 
-        {/* FOOTER */}
-        <footer className="border-t border-zinc-200 bg-white py-12">
-          <div className="max-w-5xl mx-auto px-6 flex flex-col md:flex-row items-center justify-between gap-8">
-            <div className="flex flex-col items-center md:items-start gap-2">
-              <span className="text-xl font-black">
-                Truck<span className="text-orange-600">Lore</span>
-              </span>
-              <p className="text-xs text-zinc-400 uppercase tracking-widest">
-                Historias de metal y visión
-              </p>
-            </div>
-            <div className="flex gap-8 text-xs font-bold text-zinc-500 uppercase tracking-widest">
-              <a href="#" className="hover:text-orange-600 transition-colors">Archivo</a>
-              <a href="#" className="hover:text-orange-600 transition-colors">Sobre nosotros</a>
-              <a href="#" className="hover:text-orange-600 transition-colors">Contacto</a>
-            </div>
-            <p className="text-[10px] text-zinc-400 font-medium">
-              © 2026 · BOGOTÁ, COLOMBIA
-            </p>
-          </div>
-        </footer>
+
       </div>
     </Layout>
   );

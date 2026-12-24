@@ -47,7 +47,7 @@ export default function Page() {
       title="General Motors Firebird III: El Futuro que Volaba Bajo"
       image="https://res.cloudinary.com/db3veuotr/image/upload/v1776039295/image_4_n9fddz.jpg"
       description="Descubre cómo GM intentó reemplazar el volante y los pistones con tecnología de cazas militares."
-      footer={false}
+      url="/article/firebird3-1958"
       visibleNavbar={false}
       icon="https://res.cloudinary.com/db3veuotr/image/upload/v1776039295/image_4_n9fddz.jpg"
     >
@@ -57,16 +57,12 @@ export default function Page() {
           className={`fixed top-0 inset-x-0 z-50 transition-all duration-300 ${scrolled ? "bg-zinc-50/95 backdrop-blur border-b border-zinc-200" : "bg-transparent"}`}
         >
           <div className="max-w-5xl mx-auto px-6 h-16 flex items-center justify-between">
-            <span className="text-base font-bold tracking-tight">
-              Truck<span className="text-orange-600">Lore</span>
-            </span>
-            <div className="flex items-center gap-6 text-sm text-zinc-500">
-              <a
-                href="#"
-                className="hover:text-zinc-900 transition-colors hidden sm:block font-medium"
-              >
-                Investigación
-              </a>
+            <a href="/" className="text-lg font-extrabold tracking-tight text-[#2F6BFF]">
+              Quarks
+            </a>
+            <div className="flex items-center gap-5 text-sm text-zinc-600 font-medium">
+              <a href="/repuestos" className="hover:text-zinc-900 transition-colors hidden sm:block">Repuestos</a>
+              <a href="/posts" className="hover:text-zinc-900 transition-colors">Historias</a>
             </div>
           </div>
         </nav>
@@ -116,11 +112,11 @@ export default function Page() {
 
           <div className="flex items-center gap-4 text-sm text-zinc-400 border-t border-zinc-200 pt-8">
             <div className="w-10 h-10 rounded-full bg-orange-100 flex items-center justify-center text-orange-600 font-bold border-2 border-white shadow-sm">
-              TL
+              Q
             </div>
             <div className="flex flex-col">
               <span className="text-zinc-900 font-bold">
-                TruckLore Editorial
+                Quarks · Llanta Pinchada TV
               </span>
               <span>Publicado el 12 de abril, 2026</span>
             </div>
@@ -366,35 +362,24 @@ export default function Page() {
               </div>
 
               <div className="bg-orange-600 rounded-2xl p-6 text-white shadow-lg">
-                <h3 className="text-lg font-bold mb-2">TruckLore Lab</h3>
+                <h3 className="text-lg font-bold mb-2">¿Te gustan estas historias?</h3>
                 <p className="text-sm opacity-90 mb-6 leading-relaxed">
-                  Suscríbete para recibir análisis sobre la ingeniería que el
-                  tiempo dejó atrás.
+                  En Llanta Pinchada TV contamos una nueva en video cada semana.
                 </p>
-                <button className="w-full bg-white text-orange-600 font-bold py-3 rounded-xl text-xs uppercase tracking-widest hover:bg-zinc-100 transition-colors shadow-sm">
-                  Unirme
-                </button>
+                <a
+                  href="https://www.youtube.com/@LlantaPinchadaTV?sub_confirmation=1"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="block w-full text-center bg-white text-orange-600 font-bold py-3 rounded-xl text-xs uppercase tracking-widest hover:bg-zinc-100 transition-colors shadow-sm"
+                >
+                  Ver el canal
+                </a>
               </div>
             </aside>
           </div>
         </main>
 
-        {/* FOOTER */}
-        <footer className="border-t border-zinc-200 bg-white py-12">
-          <div className="max-w-5xl mx-auto px-6 flex flex-col md:flex-row items-center justify-between gap-8 text-center md:text-left">
-            <div>
-              <span className="text-xl font-black">
-                Truck<span className="text-orange-600">Lore</span>
-              </span>
-              <p className="text-xs text-zinc-400 uppercase tracking-widest">
-                Historias de metal y visión
-              </p>
-            </div>
-            <p className="text-[10px] text-zinc-400 font-medium uppercase tracking-[0.2em]">
-              © 2026 · BOGOTÁ, COLOMBIA
-            </p>
-          </div>
-        </footer>
+
       </div>
     </Layout>
   );

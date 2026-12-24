@@ -25,7 +25,7 @@ const COLUMNAS = [
       { href: "/blog", label: "Guías para tu carro" },
       { href: "/glosario-terminos", label: "Glosario de autopartes" },
       { href: "/articulos/turbocargador", label: "Turbo interactivo" },
-      { href: "/article", label: "Historias de carros" },
+      { href: "/posts", label: "Historias de carros" },
     ],
   },
   {
@@ -44,6 +44,7 @@ const EN_INGLES = [
   { href: "/obd2/en", label: "OBD2 codes" },
   { href: "/engine-displacement-calculator", label: "Engine displacement calculator" },
   { href: "/vehicles/en", label: "Vehicles" },
+  { href: "/posts#english", label: "Car stories" },
 ];
 
 const enlace =
