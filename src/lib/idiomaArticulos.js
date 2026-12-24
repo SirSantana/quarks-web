@@ -58,3 +58,72 @@ export function alternatesDe(base, slug, idioma, par) {
   const espanol = idioma === "es" ? propio : otro;
   return [propio, otro, { hreflang: "x-default", href: espanol.href }];
 }
+
+// ─── Fechas y datos estructurados ─────────────────────────────────────────────
+
+const MESES = {
+  enero: 1, febrero: 2, marzo: 3, abril: 4, mayo: 5, junio: 6, julio: 7, agosto: 8,
+  septiembre: 9, setiembre: 9, octubre: 10, noviembre: 11, diciembre: 12,
+  january: 1, february: 2, march: 3, april: 4, may: 5, june: 6, july: 7, august: 8,
+  september: 9, october: 10, november: 11, december: 12,
+};
+
+/** "3 de mayo, 2026", "May 3, 2026", "2026-05-03" o una fecha → "2026-05-03". null si no se entiende. */
+export function fechaIso(valor) {
+  if (!valor) return null;
+  if (valor instanceof Date && !isNaN(valor)) return valor.toISOString().slice(0, 10);
+  const s = String(valor).toLowerCase().trim();
+  const iso = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (iso) return `${iso[1]}-${iso[2]}-${iso[3]}`;
+  const anio = (s.match(/(\d{4})/) || [])[1];
+  const mes = Object.entries(MESES).find(([m]) => new RegExp(`\\b${m}\\b`).test(s))?.[1];
+  const dia = (s.replace(/\d{4}/, "").match(/\b(\d{1,2})\b/) || [])[1];
+  if (!anio || !mes || !dia) return null;
+  return `${anio}-${String(mes).padStart(2, "0")}-${String(dia).padStart(2, "0")}`;
+}
+
+const ORGANIZACION = {
+  "@type": "Organization",
+  "@id": `${SITE_URL}/#organizacion`,
+  name: "Quarks",
+  url: `${SITE_URL}/`,
+  logo: { "@type": "ImageObject", url: `${SITE_URL}/favicon.png` },
+};
+
+/**
+ * Datos estructurados de un artículo: BlogPosting (imagen, título, fecha, autor) y la ruta de migas.
+ * seccion: { nombre: "Historias", url: "/posts" }
+ */
+export function articuloJsonLd({ url, titulo, descripcion, imagen, fecha, lang = "es", categoria, seccion }) {
+  const enlace = `${SITE_URL}${url}`;
+  const publicado = fechaIso(fecha);
+  const articulo = {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "@id": `${enlace}#articulo`,
+    mainEntityOfPage: { "@type": "WebPage", "@id": enlace },
+    url: enlace,
+    headline: titulo,
+    inLanguage: lang === "en" ? "en-US" : "es-CO",
+    author: ORGANIZACION,
+    publisher: ORGANIZACION,
+  };
+  if (descripcion) articulo.description = descripcion;
+  if (imagen) articulo.image = [imagen];
+  if (publicado) {
+    articulo.datePublished = publicado;
+    articulo.dateModified = publicado;
+  }
+  if (categoria) articulo.articleSection = categoria;
+
+  const migas = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: lang === "en" ? "Home" : "Inicio", item: `${SITE_URL}/` },
+      { "@type": "ListItem", position: 2, name: seccion.nombre, item: `${SITE_URL}${seccion.url}` },
+      { "@type": "ListItem", position: 3, name: titulo, item: enlace },
+    ],
+  };
+  return [articulo, migas];
+}

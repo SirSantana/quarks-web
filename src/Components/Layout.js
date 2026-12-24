@@ -24,6 +24,14 @@ function generarMarcadoEstructurado(articulo) {
   }
 }
 
+// Tipo de la imagen social según la extensión (null si no se sabe)
+function tipoImagen(url) {
+  const ext = (String(url || "").split("?")[0].match(/\.(jpe?g|png|webp|gif)$/i) || [])[1];
+  if (!ext) return null;
+  const e = ext.toLowerCase();
+  return e === "jpg" || e === "jpeg" ? "image/jpeg" : `image/${e}`;
+}
+
 export default function Layout({
   index = true,
   children,
@@ -50,6 +58,7 @@ export default function Layout({
   repuestos = [],
   lang = "es",
   alternates = [],
+  datosEstructurados = [],
 }) {
   const marcadoEstructurado = generarMarcadoEstructurado(productoMarcado);
   const jsonLd = {
@@ -102,9 +111,8 @@ export default function Layout({
           <meta property="og:locale:alternate" content={lang === "en" ? "es_CO" : "en_US"} />
         )}
         <meta property="og:site_name" content="Quarks" />
-        <meta property="og:image:width" content="1200" />
-        <meta property="og:image:height" content="630" />
-        <meta property="og:image:type" content="image/png" />
+        {/* Antes decía siempre 1200x630 y PNG, aunque la mayoría de imágenes son JPG de otro tamaño */}
+        {tipoImagen(image) && <meta property="og:image:type" content={tipoImagen(image)} />}
         {index ? (
           <>
             <meta
@@ -207,6 +215,13 @@ export default function Layout({
             }}
           />
         )}
+        {datosEstructurados.map((dato, i) => (
+          <script
+            key={`ld-${i}`}
+            type="application/ld+json"
+            dangerouslySetInnerHTML={{ __html: JSON.stringify(dato) }}
+          />
+        ))}
         {repuestos.length > 0 && (
           <script
             type="application/ld+json"

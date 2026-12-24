@@ -20,7 +20,7 @@ import MarkdownRenderer from './MarkdownRenderer';
 import Layout from '@/src/Components/Layout';
 
 
-const MarkdownViewer = ({ content, meta, url, lang = "es", alternates = [] }) => {
+const MarkdownViewer = ({ content, meta, url, lang = "es", alternates = [], jsonLd = [] }) => {
   // Solo se marca como FAQ si el artículo trae preguntas (antes salía un FAQPage vacío)
   const tieneFaqs = Array.isArray(meta?.faqs) && meta.faqs.length > 0;
   const articleFaqSchemaString = tieneFaqs
@@ -44,6 +44,7 @@ const MarkdownViewer = ({ content, meta, url, lang = "es", alternates = [] }) =>
       url={url}
       lang={lang}
       alternates={alternates}
+      datosEstructurados={jsonLd}
       type="article"
       fecha={meta.date}
     >

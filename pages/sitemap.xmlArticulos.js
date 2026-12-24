@@ -6,6 +6,7 @@ import {
   idiomaDe,
   parDe,
   alternatesDe,
+  fechaIso,
   PARES_POSTS,
   PARES_BLOG,
 } from "@/src/lib/idiomaArticulos";
@@ -46,10 +47,13 @@ function urlsDe(base, carpeta, pares) {
         )
         .join("");
       // Solo las guías traen la fecha en formato AAAA-MM-DD
-      const fecha = /^\d{4}-\d{2}-\d{2}$/.test(String(data.date || "")) ? `\n    <lastmod>${data.date}</lastmod>` : "";
+      const iso = fechaIso(data.date || data.publishDate);
+      const fecha = iso ? `\n    <lastmod>${iso}</lastmod>` : "";
+      // Imagen principal del artículo, para Google Imágenes
+      const imagen = data.image ? `\n    <image:image>\n      <image:loc>${escapar(data.image)}</image:loc>\n    </image:image>` : "";
       return `
   <url>
-    <loc>${escapar(encodeURI(`${SITE_URL}${base}/${slug}`))}</loc>${fecha}${alternos}
+    <loc>${escapar(encodeURI(`${SITE_URL}${base}/${slug}`))}</loc>${fecha}${alternos}${imagen}
   </url>`;
     })
     .join("");
@@ -57,7 +61,7 @@ function urlsDe(base, carpeta, pares) {
 
 function generarSitemap() {
   return `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>${SITE_URL}/posts</loc>
   </url>

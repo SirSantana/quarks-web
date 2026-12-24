@@ -3,6 +3,16 @@
 import { useState, useEffect } from "react";
 import Image from "next/image";
 import Layout from "@/src/Components/Layout";
+import { articuloJsonLd } from "@/src/lib/idiomaArticulos";
+
+const DATOS_ESTRUCTURADOS = articuloJsonLd({
+  url: "/article/firebird3-1958",
+  titulo: "General Motors Firebird III: El Futuro que Volaba Bajo",
+  descripcion: "Descubre cómo GM intentó reemplazar el volante y los pistones con tecnología de cazas militares.",
+  imagen: "https://res.cloudinary.com/db3veuotr/image/upload/v1776039295/image_4_n9fddz.jpg",
+  fecha: "12 de abril, 2026",
+  seccion: { nombre: "Historias", url: "/posts" },
+});
 
 const timeline = [
   {
@@ -48,6 +58,7 @@ export default function Page() {
       image="https://res.cloudinary.com/db3veuotr/image/upload/v1776039295/image_4_n9fddz.jpg"
       description="Descubre cómo GM intentó reemplazar el volante y los pistones con tecnología de cazas militares."
       url="/article/firebird3-1958"
+      datosEstructurados={DATOS_ESTRUCTURADOS}
       visibleNavbar={false}
       icon="https://res.cloudinary.com/db3veuotr/image/upload/v1776039295/image_4_n9fddz.jpg"
     >

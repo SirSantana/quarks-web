@@ -569,6 +569,7 @@ export default function ArticlePage({
   lang = "es",
   url,
   alternates = [],
+  jsonLd = [],
 }) {
   const [scrolled, setScrolled] = useState(false);
   const t = TEXTOS[lang] || TEXTOS.es;
@@ -604,6 +605,7 @@ export default function ArticlePage({
       url={url}
       lang={lang}
       alternates={alternates}
+      datosEstructurados={jsonLd}
       type="article"
       visibleNavbar={false}
       icon={image}

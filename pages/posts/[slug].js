@@ -2,7 +2,7 @@ import fs from "fs";
 import path from "path";
 import matter from "gray-matter";
 import ArticlePage from "@/src/Components/ArticlePage";
-import { idiomaDe, parDe, alternatesDe, PARES_POSTS } from "@/src/lib/idiomaArticulos";
+import { idiomaDe, parDe, alternatesDe, articuloJsonLd, PARES_POSTS } from "@/src/lib/idiomaArticulos";
 
 // Carpeta donde viven los .md
 const ARTICLES_DIR = path.join(process.cwd(), "postsmd");
@@ -65,11 +65,21 @@ export async function getStaticProps({ params }) {
       lang,
       url: `/posts/${params.slug}`,
       alternates: alternatesDe("/posts", params.slug, lang, par),
+      jsonLd: articuloJsonLd({
+        url: `/posts/${params.slug}`,
+        titulo: frontmatter.title || params.slug,
+        descripcion: frontmatter.subtitle || "",
+        imagen: frontmatter.image || null,
+        fecha: frontmatter.publishDate,
+        lang,
+        categoria: frontmatter.badge || null,
+        seccion: { nombre: lang === "en" ? "Stories" : "Historias", url: lang === "en" ? "/posts#english" : "/posts" },
+      }),
     },
   };
 }
 
-export default function ArticuloPage({ frontmatter, content, relatedArticles, lang, url, alternates }) {
+export default function ArticuloPage({ frontmatter, content, relatedArticles, lang, url, alternates, jsonLd }) {
   return (
     <ArticlePage
       frontmatter={frontmatter}
@@ -78,6 +88,7 @@ export default function ArticuloPage({ frontmatter, content, relatedArticles, la
       lang={lang}
       url={url}
       alternates={alternates}
+      jsonLd={jsonLd}
     />
   );
 }
