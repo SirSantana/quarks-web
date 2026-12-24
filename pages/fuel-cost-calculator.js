@@ -33,7 +33,6 @@ export default function FuelEconomyCalculatorPage() {
         <meta property="og:type" content="website" />
         <meta property="og:image" content="/favicon.png" />
         <meta property="og:image:url" content="/favicon.png" />
-        <link rel="icon" href="/favicon.png" />
 
         {/* Twitter Card */}
         <meta name="twitter:card" content="summary_large_image" />

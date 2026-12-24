@@ -14,7 +14,6 @@ export default function ResponderPage({ token, datos }) {
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <meta name="robots" content="noindex, nofollow" />
         <meta name="referrer" content="no-referrer" />
-        <link rel="icon" href="/favicon.ico" sizes="any" />
       </Head>
       <ResponderCotizacion token={token} datos={datos} />
       <FooterV2 />

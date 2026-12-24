@@ -358,7 +358,6 @@ const LayoutV2 = ({
           <meta key={tag} property="article:tag" content={tag} />
         ))}
 
-        <link rel="icon" href="/favicon.png" />
         <link rel="canonical" href={`https://www.quarks.com.co${url}`} />
         {process.env.NODE_ENV === "production" && ads && (
           <>

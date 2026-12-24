@@ -100,9 +100,6 @@ export default function Home({ talleres = [] }) {
         <meta name="twitter:image" content={OG_IMAGE} />
 
         <meta name="google-site-verification" content="O_W8kGCJz8lwIupFfTJjUS4z3M7xEh24pXVJQAyvVw0" />
-        <link rel="icon" href="/favicon.ico" sizes="any" />
-        <link rel="icon" type="image/png" href="/favicon.png" />
-        <link rel="apple-touch-icon" href="/favicon.png" />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(crearJsonLd(talleres)) }} />
       </Head>
 

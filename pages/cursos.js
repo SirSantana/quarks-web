@@ -62,7 +62,6 @@ export default function Cursos() {
         <meta property="og:image:height" content='200' />
         <meta property="og:image:type" content='image/png' />
         <meta name="google-site-verification" content="O_W8kGCJz8lwIupFfTJjUS4z3M7xEh24pXVJQAyvVw0" />
-        <link rel="icon" href='/logo-background-quarks.svg' />
         {/* <link rel="canonical" href={`https://www.quarks.com.co${url}`} /> */}
 
       </Head>

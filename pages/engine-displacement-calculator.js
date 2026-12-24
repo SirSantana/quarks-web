@@ -218,7 +218,6 @@ export default function EngineDisplacementCalculator() {
           content="https://www.quarks.com.co/glosarioautomotriz.png"
         />
 
-        <link rel="icon" href="/favicon.png" />
 
         {/* Structured Data – SoftwareApplication */}
         <script

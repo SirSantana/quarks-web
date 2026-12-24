@@ -62,7 +62,6 @@ export default function DiagnosticosPage({ iniciales, total }) {
         <meta name="description" content={DESCRIPTION} />
         <meta name="robots" content={iniciales.length ? "index, follow" : "noindex, follow"} />
         <link rel="canonical" href={url} />
-        <link rel="icon" href="/favicon.ico" sizes="any" />
         <meta property="og:type" content="website" />
         <meta property="og:site_name" content="Quarks" />
         <meta property="og:locale" content="es_CO" />

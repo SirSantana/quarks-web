@@ -27,7 +27,6 @@ export default function PerfilTallerPage({ data, similares, opiniones, solicitud
         <meta name="description" content={description} />
         <meta name="robots" content="index, follow, max-image-preview:large" />
         <link rel="canonical" href={url} />
-        <link rel="icon" href="/favicon.ico" sizes="any" />
 
         <meta property="og:type" content="business.business" />
         <meta property="og:site_name" content="Quarks" />

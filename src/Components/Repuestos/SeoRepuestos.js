@@ -36,7 +36,6 @@ export default function SeoRepuestos({ title, description, ruta, migas = [], lis
       <meta name="description" content={description} />
       <meta name="robots" content="index, follow, max-image-preview:large" />
       <link rel="canonical" href={url} />
-      <link rel="icon" href="/favicon.ico" sizes="any" />
       <meta property="og:type" content="website" />
       <meta property="og:site_name" content="Quarks" />
       <meta property="og:locale" content="es_CO" />

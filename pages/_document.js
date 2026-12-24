@@ -8,6 +8,10 @@ export default function Document(props) {
   return (
     <Html lang={lang}>
       <Head>
+        {/* Ícono de Quarks en todas las páginas (antes algunas mostraban el triángulo de Vercel) */}
+        <link rel="icon" type="image/png" href="/favicon.png" />
+        <link rel="apple-touch-icon" href="/favicon.png" />
+
         {/* Fuente Poppins: una sola carga (antes se descargaba dos veces) */}
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />

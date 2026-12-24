@@ -102,7 +102,6 @@ const CumminsMotorsPage = () => {
         
         {/* Canonical URL */}
         <link rel="canonical" href={pageUrl} />
-        <link rel='icon' href='https://www.cummins.com/es/sites/default/files/styles/product_display/public/2018-08/isx15-2013-heavy-duty-truck.png?itok=FUuCYMV7' />
         
         {/* Robots */}
         <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />

@@ -106,7 +106,6 @@ export default function OBD2CodePage({ frontmatter, content }) {
         <meta name="twitter:title" content={pageTitle} />
 
         <meta name="twitter:description" content={description} />
-        <link rel="icon" href="/icon-obd.jpg" />
 
         {process.env.NODE_ENV === "production" && ads && (
           <>

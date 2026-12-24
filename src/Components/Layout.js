@@ -152,7 +152,6 @@ export default function Layout({
             content="O_W8kGCJz8lwIupFfTJjUS4z3M7xEh24pXVJQAyvVw0"
           />
         )}
-        <link rel="icon" href="/favicon.png" />
         {/* Sin url no hay canonical: antes salía "https://www.quarks.com.coundefined" */}
         {url && <link rel="canonical" href={`https://www.quarks.com.co${url}`} />}
         {alternates.map((a) => (

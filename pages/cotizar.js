@@ -20,7 +20,6 @@ export default function CotizarPage({ actual, servicioInicial, localidades }) {
         {/* Es un formulario: no aporta como resultado de búsqueda */}
         <meta name="robots" content="noindex, follow" />
         <link rel="canonical" href={`${SITE_URL}/cotizar`} />
-        <link rel="icon" href="/favicon.ico" sizes="any" />
       </Head>
       <CotizarVarios actual={actual} servicioInicial={servicioInicial} localidades={localidades} />
       <FooterV2 />

@@ -54,7 +54,6 @@ export default function ServicioPage({ servicio, talleres, ciudad, ciudadSlug, f
         <meta name="description" content={description} />
         <meta name="robots" content={indexar ? "index, follow, max-image-preview:large" : "noindex, follow"} />
         <link rel="canonical" href={url} />
-        <link rel="icon" href="/favicon.ico" sizes="any" />
         <meta property="og:type" content="website" />
         <meta property="og:site_name" content="Quarks" />
         <meta property="og:locale" content="es_CO" />
