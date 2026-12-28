@@ -47,7 +47,13 @@ const TILDES = {
 
 // "Servicio de Frenos" -> "Frenos"; "Caja y Transmision" -> "Caja y transmisión"
 export const limpiarServicio = (cat = "") => {
-  const sinPrefijo = cat.replace(/^servicio\s+(de\s+)?/i, "").trim();
+  const sinPrefijo = String(cat)
+    .replace(/["“”'`*#_|<>{}\[\]]/g, " ") // comillas y símbolos que se colaron al escribir
+    .replace(/\s+/g, " ")
+    .replace(/^[\s,.;:\-–]+|[\s,.;:\-–]+$/g, "") // puntuación suelta al inicio o al final
+    .replace(/^servicio\s+(de\s+)?/i, "")
+    .trim();
+  if (!sinPrefijo) return "";
   const conTildes = sinPrefijo
     .split(" ")
     .map((palabra, i) => {
@@ -63,13 +69,35 @@ export const limpiarServicio = (cat = "") => {
 export const textoBuscable = (t) =>
   normalizar([t.nombre, t.localidad, t.direccion, t.servicio, ...(t.categorias || [])].join(" "));
 
-// La lista guarda los nombres sin tildes; así se muestran bien
-const NOMBRES_LOCALIDAD = { Usaquen: "Usaquén", Engativa: "Engativá", Fontibon: "Fontibón" };
-export const nombreLocalidad = (l) => NOMBRES_LOCALIDAD[l] || l;
+// ── Localidades ──
+// Los talleres escriben la localidad a mano ("Engativa", "Engativá ", "Martires"...).
+// Se lleva todo al nombre oficial para no repetir localidades en los filtros.
+export const LOCALIDADES_BOGOTA = [
+  "Usaquén", "Chapinero", "Santa Fe", "San Cristóbal", "Usme", "Tunjuelito", "Bosa", "Kennedy", "Fontibón", "Engativá",
+  "Suba", "Barrios Unidos", "Teusaquillo", "Los Mártires", "Antonio Nariño", "Puente Aranda", "La Candelaria",
+  "Rafael Uribe Uribe", "Ciudad Bolívar", "Sumapaz",
+];
+const claveLocalidad = (texto) =>
+  normalizar(texto)
+    .replace(/^localidad\s+(de\s+)?/, "")
+    .replace(/^(los|la)\s+/, "")
+    .replace(/[^a-z ]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+const LOCALIDAD_POR_CLAVE = {
+  ...Object.fromEntries(LOCALIDADES_BOGOTA.map((l) => [claveLocalidad(l), l])),
+  santafe: "Santa Fe",
+  "rafael uribe": "Rafael Uribe Uribe",
+  "barrios unidos bogota": "Barrios Unidos",
+};
+// "Engativa" -> "Engativá"; "Martires" -> "Los Mártires"; algo que no es localidad (un barrio) -> null
+export const localidadOficial = (l) => (l ? LOCALIDAD_POR_CLAVE[claveLocalidad(l)] || null : null);
+// Para mostrar: el nombre oficial si lo es; si no, lo que escribió el taller (por ejemplo, un barrio)
+export const nombreLocalidad = (l) => localidadOficial(l) || (typeof l === "string" ? l.trim() : l);
 
-// Localidades presentes en una lista de talleres, en orden alfabético
+// Localidades oficiales presentes en una lista de talleres, en orden alfabético
 export const localidadesDe = (lista = []) =>
-  [...new Set(lista.map((t) => t.localidad).filter(Boolean))].sort((a, b) => a.localeCompare(b, "es"));
+  [...new Set(lista.map((t) => localidadOficial(t.localidad)).filter(Boolean))].sort((a, b) => a.localeCompare(b, "es"));
 
 // ── Horarios (siempre en hora de Bogotá, sin importar la zona del visitante) ──
 export const DIAS = ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"];

@@ -8,7 +8,7 @@ import FooterV2 from "@/src/Components/Footer/FooterV2";
 import { SITE_URL } from "@/src/Components/HomeV2/homeData";
 import { talleresEnCache } from "@/src/lib/talleresTodos";
 import { descripcionSeo, jsonLdTaller, tipoTaller, serviciosConPagina } from "@/src/Components/PerfilTaller/perfilData";
-import { nombreLocalidad } from "@/src/Components/HomeV2/utilsTaller";
+import { nombreLocalidad, localidadOficial } from "@/src/Components/HomeV2/utilsTaller";
 
 const IMAGEN_DEFECTO = `${SITE_URL}/og-image.jpg`;
 
@@ -55,7 +55,8 @@ function buscarSimilares(data, TALLERES) {
   const conPuntaje = TALLERES.filter((t) => t.userName !== data?.userName).map((t) => {
     const suyos = serviciosConPagina(t).map((s) => s.id);
     const comunes = suyos.filter((g) => grupos.includes(g)).length;
-    const puntaje = comunes + (t.localidad && t.localidad === data?.localidad ? 2 : 0);
+    const mismaLocalidad = localidadOficial(t.localidad) && localidadOficial(t.localidad) === localidadOficial(data?.localidad);
+    const puntaje = comunes + (mismaLocalidad ? 2 : 0);
     return { t, puntaje };
   });
   return conPuntaje

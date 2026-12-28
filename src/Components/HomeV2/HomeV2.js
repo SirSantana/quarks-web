@@ -18,6 +18,7 @@ import {
   SERVICIOS,
   SERVICIOS_DESTACADOS,
   localidadesDe,
+  localidadOficial,
   nombreLocalidad,
   normalizar,
   textoBuscable,
@@ -84,7 +85,11 @@ export default function HomeV2({ talleres = [] }) {
       const s = SERVICIOS.find((x) => x.id === q.servicio || normalizar(x.slug) === normalizar(q.servicio.replace(/ /g, "-")));
       if (s) setServicio(s.id);
     }
-    if (typeof q.localidad === "string" && LOCALIDADES.includes(q.localidad)) setLocalidad(q.localidad);
+    if (typeof q.localidad === "string") {
+      // Acepta enlaces viejos sin tildes (?localidad=Engativa)
+      const oficial = localidadOficial(q.localidad);
+      if (oficial && LOCALIDADES.includes(oficial)) setLocalidad(oficial);
+    }
     if (q.abierto === "1") setSoloAbiertos(true);
     setListo(true);
   }, [router.isReady, router.query, listo]);

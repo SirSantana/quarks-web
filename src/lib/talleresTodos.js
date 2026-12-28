@@ -5,6 +5,7 @@ import { gql } from "@apollo/client";
 import { client } from "@/client";
 import talleresJson from "@/src/data/talleres.json";
 import { coordenadas } from "@/src/Components/PerfilTaller/perfilData";
+import { localidadOficial } from "@/src/Components/HomeV2/utilsTaller";
 
 // Solo los campos públicos que se muestran en el sitio (nada de email ni contraseña)
 const GET_TODOS_LOS_TALLERES = gql`
@@ -44,7 +45,8 @@ function normalizar(t) {
     direccion: t.direccion || null,
     fotoperfil: t.fotoperfil || null,
     categorias: Array.isArray(t.categorias) ? t.categorias.filter(Boolean) : [],
-    localidad: t.localidad || null,
+    // Nombre oficial de la localidad; si el taller escribió un barrio, se conserva tal cual
+    localidad: localidadOficial(t.localidad) || (typeof t.localidad === "string" && t.localidad.trim()) || null,
     ciudad: t.ciudad || "Bogotá",
     pais: t.pais || "Colombia",
     horario: t.horario || null,

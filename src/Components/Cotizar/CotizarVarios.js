@@ -7,7 +7,7 @@ import { ArrowLeft, Check, MapPin, Star, Info, ChevronDown, ShieldCheck, Message
 import { CREATE_SOLICITUD_SERVICIO, CREAR_SOLICITUD_COTIZACION } from "@/graphql/mutations";
 import { enlaceResponder, rutaMisCotizaciones, enlaceMisCotizaciones } from "./respuestas";
 import Encabezado from "@/src/Components/HomeV2/Encabezado";
-import { nombreLocalidad, formatoDistancia } from "@/src/Components/HomeV2/utilsTaller";
+import { nombreLocalidad, formatoDistancia, localidadOficial } from "@/src/Components/HomeV2/utilsTaller";
 import { ofreceServicio, servicioPorSlug } from "@/src/Components/Servicios/serviciosData";
 import {
   SERVICIOS_COTIZAR,
@@ -133,7 +133,7 @@ export default function CotizarVarios({ actual = null, servicioInicial = "", loc
     modelo: "",
     anio: "",
     kilometraje: "",
-    localidad: actual?.localidad && LOCALIDADES.includes(actual.localidad) ? actual.localidad : "",
+    localidad: LOCALIDADES.includes(localidadOficial(actual?.localidad)) ? localidadOficial(actual?.localidad) : "",
     urgencia: "",
     celular: "",
     indicativo: "+57",

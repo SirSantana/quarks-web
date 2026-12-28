@@ -6,7 +6,7 @@ import dynamic from "next/dynamic";
 import { LocateFixed, Loader2, Map as IconoMapa, List, SlidersHorizontal, ChevronRight, ChevronDown, CheckCircle2 } from "lucide-react";
 import Encabezado from "@/src/Components/HomeV2/Encabezado";
 import TallerCard from "@/src/Components/HomeV2/TallerCard";
-import { ahoraEnBogota, estadoHorario, distanciaKm, nombreLocalidad } from "@/src/Components/HomeV2/utilsTaller";
+import { ahoraEnBogota, estadoHorario, distanciaKm, nombreLocalidad, localidadOficial, localidadesDe } from "@/src/Components/HomeV2/utilsTaller";
 import { SERVICIOS_PAGINA, urlServicio } from "./serviciosData";
 
 const MapaTalleres = dynamic(() => import("@/src/Components/HomeV2/MapaTalleres"), {
@@ -56,7 +56,7 @@ export default function PaginaServicio({ servicio, talleres, ciudad, faqs, intro
   useEffect(() => setCantidad(POR_PAGINA), [localidad, soloAbiertos, orden]);
 
   const localidades = useMemo(
-    () => [...new Set(talleres.map((t) => t.localidad).filter(Boolean))].sort((a, b) => a.localeCompare(b, "es")),
+    () => localidadesDe(talleres),
     [talleres]
   );
 
@@ -67,7 +67,7 @@ export default function PaginaServicio({ servicio, talleres, ciudad, faqs, intro
 
   const resultados = useMemo(() => {
     let lista = talleres
-      .filter((t) => (!localidad || t.localidad === localidad) && (!soloAbiertos || estadoHorario(t.horario, ahora).estado === "abierto"))
+      .filter((t) => (!localidad || localidadOficial(t.localidad) === localidad) && (!soloAbiertos || estadoHorario(t.horario, ahora).estado === "abierto"))
       .map((t) => ({ taller: t, distancia: distanciaKm(usuario, t) }));
     if (orden === "cercanos" && usuario) lista = [...lista].sort((a, b) => (a.distancia ?? 999) - (b.distancia ?? 999));
     else if (orden === "abiertos" && ahora) {

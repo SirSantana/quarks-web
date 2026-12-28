@@ -96,6 +96,8 @@ export default function PerfilTaller({ data, similares = [], opiniones = [], sol
   const promedioQuarks = opiniones.length ? opiniones.reduce((s, o) => s + (Number(o.calificacion) || 0), 0) / opiniones.length : 0;
   const fotos = [data?.fotoperfil, ...(Array.isArray(data?.fotossecundarias) ? data.fotossecundarias : [])].filter((f) => typeof f === "string" && f);
   const coords = coordenadas(data);
+  // Solo se incrusta un enlace de Google Maps hecho para eso; los enlaces cortos (goo.gl) no se pueden mostrar en la página
+  const mapaEmbebible = typeof data?.ubicacionmaps === "string" && /google\.[a-z.]+\/maps\/embed|output=embed/.test(data.ubicacionmaps);
   const whatsapp = enlaceWhatsapp(data);
   const usuario = encodeURIComponent(data?.userName || "");
   const redes = [
@@ -107,7 +109,17 @@ export default function PerfilTaller({ data, similares = [], opiniones = [], sol
   // Selector "¿Qué necesita tu carro?": primero los servicios que ofrece este taller
   const opcionesServicio = useMemo(() => {
     const lista = SERVICIOS_COTIZAR.slice(0, 12).map((s) => ({ ...s, ofrece: ofreceServicio(data, s) }));
-    return [...lista.filter((s) => s.ofrece), ...lista.filter((s) => !s.ofrece)].slice(0, 8);
+    // Primero lo que dice su nombre ("Amortiguadores y Frenos" -> frenos), luego sus servicios en el orden que los escribió
+    const nombreTaller = normalizar(data?.nombre || "");
+    const cats = (data?.categorias || []).map(normalizar);
+    const posicion = (s) => {
+      const claves = s.claves || [];
+      if (claves.some((k) => nombreTaller.includes(k))) return -1;
+      const i = cats.findIndex((c) => claves.some((k) => c.includes(k)));
+      return i < 0 ? 99 : i;
+    };
+    const ofrecidos = lista.filter((s) => s.ofrece).sort((a, b) => posicion(a) - posicion(b));
+    return [...ofrecidos, ...lista.filter((s) => !s.ofrece)].slice(0, 8);
   }, [data]);
   const [elegido, setElegido] = useState(() => opcionesServicio.find((s) => s.ofrece)?.slug || opcionesServicio[0]?.slug);
   const servicioElegido = opcionesServicio.find((s) => s.slug === elegido);
@@ -354,7 +366,7 @@ export default function PerfilTaller({ data, similares = [], opiniones = [], sol
             ) : (
               <div className="flex flex-col sm:flex-row gap-6 sm:gap-8">
                 <div className="w-full sm:w-[300px] aspect-[16/10] rounded-2xl overflow-hidden bg-[#EEF4FF] shrink-0">
-                  {data?.ubicacionmaps ? (
+                  {mapaEmbebible ? (
                     <iframe title={`Mapa de ${data?.nombre}`} src={data.ubicacionmaps} className="w-full h-full" loading="lazy" referrerPolicy="no-referrer-when-downgrade" allowFullScreen />
                   ) : coords ? (
                     <iframe
@@ -362,6 +374,15 @@ export default function PerfilTaller({ data, similares = [], opiniones = [], sol
                       src={`https://www.openstreetmap.org/export/embed.html?bbox=${coords[1] - 0.006}%2C${coords[0] - 0.004}%2C${coords[1] + 0.006}%2C${coords[0] + 0.004}&layer=mapnik&marker=${coords[0]}%2C${coords[1]}`}
                       className="w-full h-full"
                       loading="lazy"
+                    />
+                  ) : data?.direccion ? (
+                    // Sin coordenadas: el mapa se ubica con la dirección (no necesita clave de Google)
+                    <iframe
+                      title={`Mapa de ${data?.nombre}`}
+                      src={`https://maps.google.com/maps?q=${encodeURIComponent([data.direccion, nombreLocalidad(data.localidad), data.ciudad || "Bogotá", "Colombia"].filter(Boolean).join(", "))}&z=16&output=embed`}
+                      className="w-full h-full"
+                      loading="lazy"
+                      referrerPolicy="no-referrer-when-downgrade"
                     />
                   ) : (
                     <div className="w-full h-full grid place-items-center text-sm text-[#556070]">Mapa no disponible</div>
