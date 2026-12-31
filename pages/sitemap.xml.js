@@ -1,4 +1,5 @@
 import { SERVICIOS_PAGINA, urlServicio } from "@/src/Components/Servicios/serviciosData";
+import { CIUDADES } from "@/src/lib/gasolineras";
 
 const SITE_URL = "https://www.quarks.com.co";
 
@@ -10,12 +11,17 @@ const generateSiteMap = () => {
     <loc>${SITE_URL}${urlServicio(s.slug)}</loc>
   </url>`
   ).join("");
+  // Precio de la gasolina por ciudad
+  const gasolineras = CIUDADES.map((c) => `
+  <url>
+    <loc>${SITE_URL}${c.ruta}</loc>
+  </url>`).join("");
 
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>${SITE_URL}/</loc>
-  </url>${urls}
+  </url>${urls}${gasolineras}
 </urlset>`;
 };
 
